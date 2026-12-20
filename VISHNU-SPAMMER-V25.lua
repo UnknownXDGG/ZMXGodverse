@@ -4258,430 +4258,890 @@ end
 end)
 end
 SH.troll = function(page)
-local target
-local net
-task.spawn(function()
-pcall(function()
-local m = game:GetService("ReplicatedStorage"):WaitForChild("Modules", 10)
-local core = m:WaitForChild("Core", 10)
-net = require(core:WaitForChild("Net", 10))
-end)
-end)
-local statusL = label(page, { Text = "Pick a player from the list.", TextColor3 = MUTED, TextSize = 11, Position = P(198, 256), Size = P(290, 32), TextWrapped = true, TextYAlignment = Enum.TextYAlignment.Top })
-local function say(msg) statusL.Text = msg end
-local function needTarget()
-if not target or not target.Parent then
-say("Pick a player from the list first.")
-return nil
-end
-return target
-end
-local function getHum() return lp.Character and lp.Character:FindFirstChildOfClass("Humanoid") end
-local function getRoot() return lp.Character and lp.Character:FindFirstChild("HumanoidRootPart") end
--- ===== sync anim =====
-local syncConn, syncTracks, syncChar, animateWas = nil, {}, nil, nil
-local syncOn = false
-local refreshToggles
-local function dropSyncTracks()
-for id, t in pairs(syncTracks) do
-pcall(function() t:Stop(0.15); t:Destroy() end)
-syncTracks[id] = nil
-end
-end
-local function stopSync()
-if syncConn then syncConn:Disconnect(); syncConn = nil end
-dropSyncTracks()
-local an = syncChar and syncChar.Parent and syncChar:FindFirstChild("Animate")
-if an and animateWas ~= nil then an.Disabled = animateWas end
-animateWas, syncChar = nil, nil
-syncOn = false
-end
-local function startSync()
-stopSync()
-syncOn = true
-local acc = 0
-syncConn = RunService.Heartbeat:Connect(function(dt)
-if not gui.Parent then stopSync() return end
-acc += dt
-if acc < 0.08 then return end
-acc = 0
-local p = target
-if not p or not p.Parent then
-stopSync()
-say("Target left, sync stopped.")
-if refreshToggles then refreshToggles() end
-return
-end
-local mc = lp.Character
-local mh = getHum()
-local ma = mh and mh:FindFirstChildOfClass("Animator")
-if not (mc and ma) then return end
-if mc ~= syncChar then
-dropSyncTracks()
-syncChar = mc
-local an = mc:FindFirstChild("Animate")
-if an then
-animateWas = an.Disabled
-an.Disabled = true
-end
-for _, t in ipairs(ma:GetPlayingAnimationTracks()) do t:Stop(0.1) end
-end
-local th = p.Character and p.Character:FindFirstChildOfClass("Humanoid")
-local ta = th and th:FindFirstChildOfClass("Animator")
-if not ta then return end
-local playing = {}
-for _, tr in ipairs(ta:GetPlayingAnimationTracks()) do
-local id = tr.Animation and tr.Animation.AnimationId
-if id and id ~= "" and tr.WeightCurrent > 0.01 then
-playing[id] = true
-local mt = syncTracks[id]
-if not mt then
-local a = Instance.new("Animation")
-a.AnimationId = id
-local ok, t = pcall(function() return ma:LoadAnimation(a) end)
-if ok and t then
-local pr = tr.Priority
-t.Priority = (pr == Enum.AnimationPriority.Core or pr == Enum.AnimationPriority.Idle or pr == Enum.AnimationPriority.Movement) and Enum.AnimationPriority.Action or Enum.AnimationPriority.Action4
-t.Looped = tr.Looped
-t:Play(0.1, math.max(tr.WeightCurrent, 0.01), tr.Speed)
-pcall(function() t.TimePosition = tr.TimePosition end)
-syncTracks[id] = t
-end
-else
-if not mt.IsPlaying then mt:Play(0.1, math.max(tr.WeightCurrent, 0.01), tr.Speed) end
-mt:AdjustSpeed(tr.Speed)
-mt:AdjustWeight(math.max(tr.WeightCurrent, 0.01), 0.1)
-if math.abs(mt.TimePosition - tr.TimePosition) > 0.35 then
-pcall(function() mt.TimePosition = tr.TimePosition end)
-end
-end
-end
-end
-for id, t in pairs(syncTracks) do
-if not playing[id] then
-pcall(function() t:Stop(0.15); t:Destroy() end)
-syncTracks[id] = nil
-end
-end
-end)
-end
--- ===== stand / head stand =====
-local SIDES = { "BACK", "FRONT", "LEFT", "RIGHT" }
-local sideIdx = 1
-local fconn, bp, fmode
-local function fstop()
-if fconn then fconn:Disconnect(); fconn = nil end
-if bp then bp:Destroy(); bp = nil end
-fmode = nil
-end
-local function fstart(kind)
-fstop()
-fmode = kind
-fconn = RunService.RenderStepped:Connect(function()
-if not gui.Parent then fstop() return end
-local t = target
-if not t or not t.Parent then return end
-local root = getRoot()
-local tr = t.Character and t.Character:FindFirstChild("HumanoidRootPart")
-if not root or not tr then return end
-if not bp or bp.Parent ~= root then
-if bp then bp:Destroy() end
-bp = Instance.new("BodyPosition")
-bp.MaxForce = Vector3.new(1e7, 1e7, 1e7)
-bp.P = 50000
-bp.D = 200
-bp.Parent = root
-end
-local side = SIDES[sideIdx]
-local off
-if kind == "head" then off = Vector3.new(0, 13, 0)
-elseif side == "FRONT" then off = tr.CFrame.LookVector * 5
-elseif side == "LEFT" then off = -tr.CFrame.RightVector * 5
-elseif side == "RIGHT" then off = tr.CFrame.RightVector * 5
-else off = -tr.CFrame.LookVector * 5 end
-bp.Position = tr.Position + off
-root.CFrame = CFrame.new(root.Position) * CFrame.Angles(0, math.rad(tr.Orientation.Y), 0)
-root.AssemblyLinearVelocity = Vector3.zero
-end)
-end
-lp.CharacterAdded:Connect(function() if bp then bp:Destroy(); bp = nil end end)
--- ===== spectate / hide =====
-local specOn, hideOn = false, false
-local function setSpectate(v)
-local cam = workspace.CurrentCamera
-specOn = v
-if v then
-local th = target and target.Character and target.Character:FindFirstChildOfClass("Humanoid")
-if not th then
-specOn = false
-say("Target has no character to spectate.")
-return
-end
-cam.CameraSubject = th
-else
-local h = getHum()
-if h then cam.CameraSubject = h end
-end
-end
-local function setLocalTransparency(p, v)
-local c = p and p.Character
-if c then
-for _, d in ipairs(c:GetDescendants()) do
-if d:IsA("BasePart") then d.LocalTransparencyModifier = v end
-end
-end
-end
-local hideTarget
-local function setHide(v)
-hideOn = v
-if v then
-hideTarget = target
-task.spawn(function()
-while hideOn and gui.Parent do
-setLocalTransparency(hideTarget, 1)
-task.wait(0.3)
-end
-end)
-else
-setLocalTransparency(hideTarget, 0)
-end
-end
--- ===== steal fit =====
-local function optedOut(p)
-local function flag(o)
-local ok, v = pcall(function() return o:GetAttribute("hide_view_outfit") end)
-return ok and v == true
-end
-if flag(p) or (p.Character and flag(p.Character)) then return true end
-local ok, bio = pcall(function() return p:GetAttribute("bio") end)
-if ok and type(bio) == "string" then
-local b = bio:lower()
-if b:find("anti%s*%-?%s*steal") or b:find("anti%s*%-?%s*copy") or b:find("no%s*copy") then return true end
-end
-return false
-end
-local stealBusy = false
-local function stealFit()
-local p = needTarget()
-if not p then return end
-if stealBusy then say("Steal Fit is already running.") return end
-if not net then say("Game network not found (Steal Fit needs Life Together RP).") return end
-if optedOut(p) then say(p.DisplayName .. " hides their outfit, not copied.") return end
-stealBusy = true
-task.spawn(function()
-local hum = p.Character and p.Character:FindFirstChildOfClass("Humanoid")
-local ok, desc = pcall(function() return hum:GetAppliedDescription() end)
-if not ok or not desc then
-say("Could not read their outfit.")
-stealBusy = false
-return
-end
-say("Cleaning your avatar...")
-pcall(function()
-net.send("wear_outfit_from_desc", {
-accessories = {},
-properties = {
-Shirt = 0, Pants = 0, GraphicTShirt = 0, Face = 0, Head = 0, Torso = 0,
-LeftArm = 0, RightArm = 0, LeftLeg = 0, RightLeg = 0,
-WalkAnimation = 0, RunAnimation = 0, JumpAnimation = 0, FallAnimation = 0,
-ClimbAnimation = 0, IdleAnimation = 0, SwimAnimation = 0,
-HeightScale = 1, HeadScale = 1, WidthScale = 1, DepthScale = 1,
-ProportionScale = 0, BodyTypeScale = 0,
-},
-})
-task.wait(0.2)
-net.send("skin_tone", 0.6, 0.6, 0.6)
-end)
-task.wait(0.6)
-local items = {}
-for _, acc in ipairs(desc:GetAccessories(true)) do
-local t = acc.AccessoryType.Name
-if not string.match(t, "Accessory") then t = t .. "Accessory" end
-table.insert(items, { acc.AssetId, t })
-end
-for _, k in ipairs({ { "Pants", "Pants" }, { "Shirt", "Shirt" }, { "GraphicTShirt", "TShirt" }, { "Face", "Face" },
-{ "IdleAnimation", "IdleAnimation" }, { "WalkAnimation", "WalkAnimation" }, { "RunAnimation", "RunAnimation" },
-{ "JumpAnimation", "JumpAnimation" }, { "FallAnimation", "FallAnimation" }, { "ClimbAnimation", "ClimbAnimation" },
-{ "SwimAnimation", "SwimAnimation" }, { "Head", "Head" }, { "Torso", "Torso" }, { "LeftArm", "LeftArm" },
-{ "RightArm", "RightArm" }, { "LeftLeg", "LeftLeg" }, { "RightLeg", "RightLeg" } }) do
-local id = desc[k[1]]
-if id and id ~= 0 then table.insert(items, { id, k[2] }) end
-end
-for i, it in ipairs(items) do
-pcall(function() net.get("code", tonumber(it[1]), tostring(it[2])) end)
-say("Steal Fit " .. i .. "/" .. #items)
-task.wait(0.35)
-end
-pcall(function()
-local hc = desc.HeadColor
-net.send("skin_tone", hc.R, hc.G, hc.B)
-end)
-say("Done: " .. #items .. " items from " .. p.DisplayName)
-stealBusy = false
-end)
-end
--- ===== UI: player list =====
-cap(page, "PLAYERS", 2, 0, 120)
-local listF = new("ScrollingFrame", {
-Position = P(0, 16), Size = P(188, 274), BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 3, ScrollBarImageColor3 = ACC,
-CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y, ScrollingDirection = Enum.ScrollingDirection.Y,
-}, page)
-listF:SetAttribute("NoLook", true)
-new("UIListLayout", { Padding = UDim.new(0, 4), SortOrder = Enum.SortOrder.LayoutOrder }, listF)
-new("UIPadding", { PaddingBottom = UDim.new(0, 6), PaddingRight = UDim.new(0, 4) }, listF)
--- ===== UI: info card =====
-local info = card(page, 198, 0, 290, 56)
-info:SetAttribute("NoLook", true)
-local infoImg = new("ImageLabel", { BackgroundColor3 = FIELD, BorderSizePixel = 0, Position = P(8, 8), Size = P(40, 40), Image = "" }, info)
-corner(infoImg, 20)
-local infoName = label(info, { Text = "No player selected", Font = Enum.Font.GothamBold, TextSize = 13, Position = P(58, 9), Size = P(224, 18), TextTruncate = Enum.TextTruncate.AtEnd })
-local infoUser = label(info, { Text = "", TextColor3 = MUTED, TextSize = 11, Position = P(58, 29), Size = P(224, 16) })
-local function updateInfo()
-info.BackgroundColor3 = CARD
-infoImg.BackgroundColor3 = FIELD
-infoName.TextColor3 = T.text
-infoUser.TextColor3 = MUTED
-if target and target.Parent then
-infoName.Text = target.DisplayName
-infoUser.Text = "@" .. target.Name
-infoImg.Image = "rbxthumb://type=AvatarHeadShot&id=" .. target.UserId .. "&w=150&h=150"
-else
-infoName.Text = "No player selected"
-infoUser.Text = ""
-infoImg.Image = ""
-end
-end
-local function stopAll()
-fstop()
-if syncOn then stopSync() end
-if specOn then setSpectate(false) end
-if hideOn then setHide(false) end
-end
-local rebuildList
-rebuildList = function()
-for _, c in ipairs(listF:GetChildren()) do
-if c:IsA("GuiObject") then c:Destroy() end
-end
-listF.ScrollBarImageColor3 = ACC
-local others = {}
-for _, p in ipairs(Players:GetPlayers()) do
-if p ~= lp then others[#others + 1] = p end
-end
-table.sort(others, function(a, b) return a.DisplayName:lower() < b.DisplayName:lower() end)
-if #others == 0 then
-label(listF, { Text = "No other players here.", TextColor3 = MUTED, TextSize = 11, Size = UDim2.new(1, 0, 0, 20) })
-end
-for i, p in ipairs(others) do
-local sel = target == p
-local r = new("TextButton", { Text = "", AutoButtonColor = false, BackgroundColor3 = sel and CARD or FIELD, BorderSizePixel = 0, LayoutOrder = i, Size = UDim2.new(1, 0, 0, 34) }, listF)
-corner(r, 8)
-new("UIStroke", { Color = ACC, Thickness = 1.5, Transparency = sel and 0 or 1, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, r)
-local im = new("ImageLabel", { BackgroundColor3 = BTN, BorderSizePixel = 0, Position = P(6, 4), Size = P(26, 26), Image = "rbxthumb://type=AvatarHeadShot&id=" .. p.UserId .. "&w=150&h=150" }, r)
-corner(im, 13)
-label(r, { Text = p.DisplayName, Font = Enum.Font.GothamBold, TextSize = 11, TextTruncate = Enum.TextTruncate.AtEnd, Position = P(38, 3), Size = P(140, 14) })
-label(r, { Text = "@" .. p.Name, TextColor3 = MUTED, TextSize = 9, TextTruncate = Enum.TextTruncate.AtEnd, Position = P(38, 18), Size = P(140, 12) })
-r.MouseButton1Click:Connect(function()
-if target ~= p then stopAll() end
-target = p
-say("Target: " .. p.DisplayName)
-rebuildList()
-updateInfo()
-if refreshToggles then refreshToggles() end
-end)
-end
-end
-Players.PlayerAdded:Connect(function() if gui.Parent then rebuildList() end end)
-Players.PlayerRemoving:Connect(function(p)
-if not gui.Parent then return end
-if p == target then
-stopAll()
-target = nil
-say("Target left the server.")
-updateInfo()
-if refreshToggles then refreshToggles() end
-end
-task.defer(rebuildList)
-end)
--- ===== UI: action buttons =====
-local toggles = {}
-local function actBtn(text, col, row, fn)
-local b = tile(page, text, { Position = P(198 + col * 148, 64 + row * 38), Size = P(140, 32), TextSize = 11 })
-b.MouseButton1Click:Connect(fn)
-return b
-end
-local function mkToggle(name, col, row, isOn, onClick)
-local b = actBtn(name, col, row, function()
-onClick()
-refreshToggles()
-end)
-toggles[#toggles + 1] = { b = b, name = name, isOn = isOn }
-return b
-end
-refreshToggles = function()
-for _, t in ipairs(toggles) do
-local on = t.isOn()
-t.b.Text = t.name .. ": " .. (on and "ON" or "OFF")
-t.b.BackgroundColor3 = on and ACC or BTN
-t.b.TextColor3 = on and WHITE or T.text
-end
-end
-actBtn("Steal Fit", 0, 0, stealFit)
-actBtn("Go To", 1, 0, function()
-local p = needTarget()
-local tr = p and p.Character and p.Character:FindFirstChild("HumanoidRootPart")
-local r = getRoot()
-if tr and r then
-r.CFrame = tr.CFrame * CFrame.new(0, 0, 3)
-say("Teleported next to " .. p.DisplayName)
-end
-end)
-mkToggle("Stand", 0, 1, function() return fmode == "stand" end, function()
-if fmode == "stand" then fstop() return end
-if needTarget() then fstart("stand") end
-end)
-local sideBtn = actBtn("Side: BACK", 1, 1, function()
-sideIdx = sideIdx % #SIDES + 1
-say("Stand side: " .. SIDES[sideIdx])
-end)
-sideBtn.MouseButton1Click:Connect(function() sideBtn.Text = "Side: " .. SIDES[sideIdx] end)
-mkToggle("Headstand", 0, 2, function() return fmode == "head" end, function()
-if fmode == "head" then fstop() return end
-if needTarget() then fstart("head") end
-end)
-mkToggle("Sync Anim", 1, 2, function() return syncOn end, function()
-if syncOn then stopSync() return end
-if needTarget() then startSync() end
-end)
-mkToggle("Spectate", 0, 3, function() return specOn end, function()
-if specOn then setSpectate(false) return end
-if needTarget() then setSpectate(true) end
-end)
-mkToggle("Hide", 1, 3, function() return hideOn end, function()
-if hideOn then setHide(false) return end
-if needTarget() then setHide(true) end
-end)
-local emoteTok = 0
-actBtn("Copy Emote", 0, 4, function()
-if not needTarget() then return end
-startSync()
-emoteTok += 1
-local my = emoteTok
-refreshToggles()
-say("Copying their emote for 8s...")
-task.delay(8, function()
-if emoteTok == my and syncOn then
-stopSync()
-refreshToggles()
-say("Copy emote finished.")
-end
-end)
-end)
-actBtn("Stop Anim", 1, 4, function()
-emoteTok += 1
-stopSync()
-refreshToggles()
-say("Stopped copied animations.")
-end)
+	local target
+	local net
+	task.spawn(function()
+		pcall(function()
+			local m = game:GetService("ReplicatedStorage"):WaitForChild("Modules", 10)
+			local core = m:WaitForChild("Core", 10)
+			net = require(core:WaitForChild("Net", 10))
+		end)
+	end)
+
+	local statusL = label(page, {
+		Text = "Pick a player from the list.",
+		TextColor3 = MUTED,
+		TextSize = 11,
+		Position = P(198, 256),
+		Size = P(290, 32),
+		TextWrapped = true,
+		TextYAlignment = Enum.TextYAlignment.Top,
+	})
+	local function say(msg) statusL.Text = msg end
+
+	local function needTarget()
+		if not target or not target.Parent then
+			say("Pick a player from the list first.")
+			return nil
+		end
+		return target
+	end
+
+	local function getHum(char)
+		char = char or lp.Character
+		return char and char:FindFirstChildOfClass("Humanoid")
+	end
+	local function getRoot(char)
+		char = char or lp.Character
+		return char and char:FindFirstChild("HumanoidRootPart")
+	end
+	local function getTorso(char)
+		return char and (char:FindFirstChild("UpperTorso") or char:FindFirstChild("Torso") or char:FindFirstChild("HumanoidRootPart"))
+	end
+	local function isR15(char)
+		local h = getHum(char)
+		return h and h.RigType == Enum.HumanoidRigType.R15
+	end
+	local function hasLowerTorso(char)
+		return char and char:FindFirstChild("LowerTorso") ~= nil
+	end
+	local function ensureAnimator(hum)
+		if not hum then return nil end
+		return hum:FindFirstChildOfClass("Animator") or Instance.new("Animator", hum)
+	end
+
+	local refreshToggles
+
+	-- ===== sync anim =====
+	local syncConn, syncTracks, syncChar, animateWas = nil, {}, nil, nil
+	local syncOn = false
+	local function dropSyncTracks()
+		for id, t in pairs(syncTracks) do
+			pcall(function() t:Stop(0.15); t:Destroy() end)
+			syncTracks[id] = nil
+		end
+	end
+	local function stopSync()
+		if syncConn then syncConn:Disconnect(); syncConn = nil end
+		dropSyncTracks()
+		local an = syncChar and syncChar.Parent and syncChar:FindFirstChild("Animate")
+		if an and animateWas ~= nil then an.Disabled = animateWas end
+		animateWas, syncChar = nil, nil
+		syncOn = false
+	end
+	local function startSync()
+		stopSync()
+		syncOn = true
+		local acc = 0
+		syncConn = RunService.Heartbeat:Connect(function(dt)
+			if not gui.Parent then stopSync() return end
+			acc += dt
+			if acc < 0.08 then return end
+			acc = 0
+			local p = target
+			if not p or not p.Parent then
+				stopSync()
+				say("Target left, sync stopped.")
+				if refreshToggles then refreshToggles() end
+				return
+			end
+			local mc = lp.Character
+			local mh = getHum(mc)
+			local ma = mh and mh:FindFirstChildOfClass("Animator")
+			if not (mc and ma) then return end
+			if mc ~= syncChar then
+				dropSyncTracks()
+				syncChar = mc
+				local an = mc:FindFirstChild("Animate")
+				if an then
+					animateWas = an.Disabled
+					an.Disabled = true
+				end
+				for _, t in ipairs(ma:GetPlayingAnimationTracks()) do t:Stop(0.1) end
+			end
+			local th = p.Character and p.Character:FindFirstChildOfClass("Humanoid")
+			local ta = th and th:FindFirstChildOfClass("Animator")
+			if not ta then return end
+			local playing = {}
+			for _, tr in ipairs(ta:GetPlayingAnimationTracks()) do
+				local id = tr.Animation and tr.Animation.AnimationId
+				if id and id ~= "" and tr.WeightCurrent > 0.01 then
+					playing[id] = true
+					local mt = syncTracks[id]
+					if not mt then
+						local a = Instance.new("Animation")
+						a.AnimationId = id
+						local ok, t = pcall(function() return ma:LoadAnimation(a) end)
+						if ok and t then
+							local pr = tr.Priority
+							t.Priority = (pr == Enum.AnimationPriority.Core or pr == Enum.AnimationPriority.Idle or pr == Enum.AnimationPriority.Movement)
+								and Enum.AnimationPriority.Action or Enum.AnimationPriority.Action4
+							t.Looped = tr.Looped
+							t:Play(0.1, math.max(tr.WeightCurrent, 0.01), tr.Speed)
+							pcall(function() t.TimePosition = tr.TimePosition end)
+							syncTracks[id] = t
+						end
+					else
+						if not mt.IsPlaying then mt:Play(0.1, math.max(tr.WeightCurrent, 0.01), tr.Speed) end
+						mt:AdjustSpeed(tr.Speed)
+						mt:AdjustWeight(math.max(tr.WeightCurrent, 0.01), 0.1)
+						if math.abs(mt.TimePosition - tr.TimePosition) > 0.35 then
+							pcall(function() mt.TimePosition = tr.TimePosition end)
+						end
+					end
+				end
+			end
+			for id, t in pairs(syncTracks) do
+				if not playing[id] then
+					pcall(function() t:Stop(0.15); t:Destroy() end)
+					syncTracks[id] = nil
+				end
+			end
+		end)
+	end
+
+	-- ===== stand / head stand =====
+	local SIDES = { "BACK", "FRONT", "LEFT", "RIGHT" }
+	local sideIdx = 1
+	local fconn, bp, fmode
+	local function fstop()
+		if fconn then fconn:Disconnect(); fconn = nil end
+		if bp then bp:Destroy(); bp = nil end
+		fmode = nil
+	end
+	local function fstart(kind)
+		fstop()
+		fmode = kind
+		fconn = RunService.RenderStepped:Connect(function()
+			if not gui.Parent then fstop() return end
+			local t = target
+			if not t or not t.Parent then return end
+			local root = getRoot()
+			local tr = t.Character and t.Character:FindFirstChild("HumanoidRootPart")
+			if not root or not tr then return end
+			if not bp or bp.Parent ~= root then
+				if bp then bp:Destroy() end
+				bp = Instance.new("BodyPosition")
+				bp.MaxForce = Vector3.new(1e7, 1e7, 1e7)
+				bp.P = 50000
+				bp.D = 200
+				bp.Parent = root
+			end
+			local side = SIDES[sideIdx]
+			local off
+			if kind == "head" then off = Vector3.new(0, 13, 0)
+			elseif side == "FRONT" then off = tr.CFrame.LookVector * 5
+			elseif side == "LEFT" then off = -tr.CFrame.RightVector * 5
+			elseif side == "RIGHT" then off = tr.CFrame.RightVector * 5
+			else off = -tr.CFrame.LookVector * 5 end
+			bp.Position = tr.Position + off
+			root.CFrame = CFrame.new(root.Position) * CFrame.Angles(0, math.rad(tr.Orientation.Y), 0)
+			root.AssemblyLinearVelocity = Vector3.zero
+		end)
+	end
+	lp.CharacterAdded:Connect(function() if bp then bp:Destroy(); bp = nil end end)
+
+	-- ===== spectate / hide =====
+	local specOn, hideOn = false, false
+	local function setSpectate(v)
+		local cam = workspace.CurrentCamera
+		specOn = v
+		if v then
+			local th = target and target.Character and target.Character:FindFirstChildOfClass("Humanoid")
+			if not th then
+				specOn = false
+				say("Target has no character to spectate.")
+				return
+			end
+			cam.CameraSubject = th
+		else
+			local h = getHum()
+			if h then cam.CameraSubject = h end
+		end
+	end
+	local function setLocalTransparency(p, v)
+		local c = p and p.Character
+		if c then
+			for _, d in ipairs(c:GetDescendants()) do
+				if d:IsA("BasePart") then d.LocalTransparencyModifier = v end
+			end
+		end
+	end
+	local hideTarget
+	local function setHide(v)
+		hideOn = v
+		if v then
+			hideTarget = target
+			task.spawn(function()
+				while hideOn and gui.Parent do
+					setLocalTransparency(hideTarget, 1)
+					task.wait(0.3)
+				end
+			end)
+		else
+			setLocalTransparency(hideTarget, 0)
+		end
+	end
+
+	-- ===== steal fit =====
+	local function optedOut(p)
+		local function flag(o)
+			local ok, v = pcall(function() return o:GetAttribute("hide_view_outfit") end)
+			return ok and v == true
+		end
+		if flag(p) or (p.Character and flag(p.Character)) then return true end
+		local ok, bio = pcall(function() return p:GetAttribute("bio") end)
+		if ok and type(bio) == "string" then
+			local b = bio:lower()
+			if b:find("anti%s*%-?%s*steal") or b:find("anti%s*%-?%s*copy") or b:find("no%s*copy") then return true end
+		end
+		return false
+	end
+	local stealBusy = false
+	local function stealFit()
+		local p = needTarget()
+		if not p then return end
+		if stealBusy then say("Steal Fit is already running.") return end
+		if not net then say("Game network not found (Steal Fit needs Life Together RP).") return end
+		if optedOut(p) then say(p.DisplayName .. " hides their outfit, not copied.") return end
+		stealBusy = true
+		task.spawn(function()
+			local hum = p.Character and p.Character:FindFirstChildOfClass("Humanoid")
+			local ok, desc = pcall(function() return hum:GetAppliedDescription() end)
+			if not ok or not desc then
+				say("Could not read their outfit.")
+				stealBusy = false
+				return
+			end
+			say("Cleaning your avatar...")
+			pcall(function()
+				net.send("wear_outfit_from_desc", {
+					accessories = {},
+					properties = {
+						Shirt = 0, Pants = 0, GraphicTShirt = 0, Face = 0, Head = 0, Torso = 0,
+						LeftArm = 0, RightArm = 0, LeftLeg = 0, RightLeg = 0,
+						WalkAnimation = 0, RunAnimation = 0, JumpAnimation = 0, FallAnimation = 0,
+						ClimbAnimation = 0, IdleAnimation = 0, SwimAnimation = 0,
+						HeightScale = 1, HeadScale = 1, WidthScale = 1, DepthScale = 1,
+						ProportionScale = 0, BodyTypeScale = 0,
+					},
+				})
+				task.wait(0.2)
+				net.send("skin_tone", 0.6, 0.6, 0.6)
+			end)
+			task.wait(0.6)
+			local items = {}
+			for _, acc in ipairs(desc:GetAccessories(true)) do
+				local t = acc.AccessoryType.Name
+				if not string.match(t, "Accessory") then t = t .. "Accessory" end
+				table.insert(items, { acc.AssetId, t })
+			end
+			for _, k in ipairs({
+				{ "Pants", "Pants" }, { "Shirt", "Shirt" }, { "GraphicTShirt", "TShirt" }, { "Face", "Face" },
+				{ "IdleAnimation", "IdleAnimation" }, { "WalkAnimation", "WalkAnimation" }, { "RunAnimation", "RunAnimation" },
+				{ "JumpAnimation", "JumpAnimation" }, { "FallAnimation", "FallAnimation" }, { "ClimbAnimation", "ClimbAnimation" },
+				{ "SwimAnimation", "SwimAnimation" }, { "Head", "Head" }, { "Torso", "Torso" }, { "LeftArm", "LeftArm" },
+				{ "RightArm", "RightArm" }, { "LeftLeg", "LeftLeg" }, { "RightLeg", "RightLeg" },
+			}) do
+				local id = desc[k[1]]
+				if id and id ~= 0 then table.insert(items, { id, k[2] }) end
+			end
+			for i, it in ipairs(items) do
+				pcall(function() net.get("code", tonumber(it[1]), tostring(it[2])) end)
+				say("Steal Fit " .. i .. "/" .. #items)
+				task.wait(0.35)
+			end
+			pcall(function()
+				local hc = desc.HeadColor
+				net.send("skin_tone", hc.R, hc.G, hc.B)
+			end)
+			say("Done: " .. #items .. " items from " .. p.DisplayName)
+			stealBusy = false
+		end)
+	end
+
+	-- ===== Hug Target =====
+	local hugOn, hugConn, hugTrack = false, nil, nil
+	local function stopHug()
+		hugOn = false
+		if hugConn then hugConn:Disconnect(); hugConn = nil end
+		if hugTrack then pcall(function() hugTrack:Stop(0) end); hugTrack = nil end
+	end
+	local function startHug()
+		stopHug()
+		local p = needTarget()
+		if not p or not p.Character then return end
+		local hum = getHum()
+		if not hum then return end
+		if hum.RigType ~= Enum.HumanoidRigType.R15 then
+			say("Hug Target requires R15.")
+			return
+		end
+		hugOn = true
+		local function updatePos()
+			local myRoot = getRoot()
+			local tRoot = target and target.Character and target.Character:FindFirstChild("HumanoidRootPart")
+			if myRoot and tRoot then
+				myRoot.CFrame = CFrame.new((tRoot.CFrame * CFrame.new(0, -0.2, -1.2)).Position, tRoot.Position)
+			end
+		end
+		updatePos()
+		pcall(function()
+			local ok, res = pcall(function() return hum:PlayEmoteAndGetAnimTrackById(80878214292612) end)
+			if ok and res then
+				res.Looped = true
+				hugTrack = res
+			else
+				local a = Instance.new("Animation")
+				a.AnimationId = "rbxassetid://80878214292612"
+				local tr = hum:LoadAnimation(a)
+				tr.Priority = Enum.AnimationPriority.Action4
+				tr.Looped = true
+				tr:Play(0)
+				hugTrack = tr
+			end
+		end)
+		hugConn = RunService.Heartbeat:Connect(function()
+			if not gui.Parent then stopHug() return end
+			if hugOn then updatePos() end
+		end)
+		say("Hugging " .. p.DisplayName)
+	end
+
+	-- ===== Sit on Target =====
+	local sitOn, sitConn = false, nil
+	local function stopSit()
+		sitOn = false
+		if sitConn then sitConn:Disconnect(); sitConn = nil end
+		local hum = getHum()
+		if hum then hum.Sit = false end
+	end
+	local function startSit()
+		stopSit()
+		local p = needTarget()
+		if not p or not p.Character then return end
+		sitOn = true
+		sitConn = RunService.Heartbeat:Connect(function()
+			if not gui.Parent then stopSit() return end
+			local tRoot = target and target.Character and target.Character:FindFirstChild("HumanoidRootPart")
+			local myHum = getHum()
+			local myRoot = getRoot()
+			if tRoot and myHum and myRoot then
+				myHum.Sit = true
+				myRoot.CFrame = tRoot.CFrame * CFrame.new(0, 2.2, 0)
+				myRoot.AssemblyLinearVelocity = Vector3.zero
+				myRoot.AssemblyAngularVelocity = Vector3.zero
+			end
+		end)
+		say("Sitting on " .. p.DisplayName)
+	end
+
+	-- ===== Backpack =====
+	local bpOn, bpConn, bpTrack = false, nil, nil
+	local function stopBackpack()
+		bpOn = false
+		if bpConn then bpConn:Disconnect(); bpConn = nil end
+		if bpTrack then pcall(function() bpTrack:Stop(); bpTrack:Destroy() end); bpTrack = nil end
+		local char = lp.Character
+		if char then
+			local hum = getHum(char)
+			local hrp = getRoot(char)
+			if hum then
+				hum.PlatformStand = false
+				hum.AutoRotate = true
+				hum.Sit = false
+			end
+			if hrp then
+				hrp.Velocity = Vector3.zero
+				hrp.RotVelocity = Vector3.zero
+			end
+			for _, part in ipairs(char:GetDescendants()) do
+				if part:IsA("BasePart") then
+					part.Massless = false
+					part.CanCollide = true
+				end
+			end
+		end
+	end
+	local function startBackpack()
+		stopBackpack()
+		local p = needTarget()
+		if not p or not p.Character then return end
+		local char = lp.Character
+		local hum = getHum(char)
+		local animator = ensureAnimator(hum)
+		local r6 = hum and hum.RigType == Enum.HumanoidRigType.R6
+		bpOn = true
+		if hum then
+			if r6 then
+				hum.PlatformStand = false
+				hum.Sit = true
+			else
+				hum.PlatformStand = true
+			end
+			hum.AutoRotate = false
+		end
+		if animator and not r6 then
+			pcall(function()
+				local a = Instance.new("Animation")
+				a.AnimationId = "rbxassetid://2506281703"
+				bpTrack = animator:LoadAnimation(a)
+				bpTrack.Priority = Enum.AnimationPriority.Action4
+				bpTrack.Looped = true
+				bpTrack:Play()
+			end)
+		end
+		bpConn = RunService.Heartbeat:Connect(function()
+			if not gui.Parent then stopBackpack() return end
+			local myChar = lp.Character
+			local myRoot = getRoot(myChar)
+			local myHum = getHum(myChar)
+			local torso = target and target.Character and getTorso(target.Character)
+			if not myRoot or not torso then return end
+			if r6 then
+				if myHum then myHum.Sit = true; myHum.AutoRotate = false end
+				local lv = torso.CFrame.LookVector
+				local flat = Vector3.new(lv.X, 0, lv.Z)
+				if flat.Magnitude < 0.001 then flat = Vector3.new(0, 0, -1) end
+				local unit = flat.Unit
+				local pos = torso.Position - unit * 1
+				myRoot.CFrame = CFrame.lookAt(pos, pos + unit)
+				myRoot.AssemblyLinearVelocity = Vector3.zero
+				myRoot.AssemblyAngularVelocity = Vector3.zero
+			else
+				for _, part in ipairs(myChar:GetDescendants()) do
+					if part:IsA("BasePart") then
+						part.Massless = true
+						part.CanCollide = false
+						part.Velocity = Vector3.zero
+						part.RotVelocity = Vector3.zero
+					end
+				end
+				if myHum then myHum.PlatformStand = true; myHum.AutoRotate = false end
+				myRoot.Velocity = Vector3.zero
+				myRoot.CFrame = torso.CFrame * CFrame.new(0, 0.2, 1.2) * CFrame.Angles(0, math.pi, 0)
+			end
+		end)
+		say("Backpack ON: " .. p.DisplayName)
+	end
+
+	-- ===== Carry =====
+	local carryOn, carryY, carryUp, carryDn = false, -7, false, false
+	local carryConn, carryAdjConn, carryGui = nil, nil, nil
+	local function destroyCarryUI()
+		carryUp, carryDn = false, false
+		if carryAdjConn then carryAdjConn:Disconnect(); carryAdjConn = nil end
+		if carryGui then carryGui:Destroy(); carryGui = nil end
+	end
+	local function makeCarryUI()
+		destroyCarryUI()
+		local sg = Instance.new("ScreenGui")
+		sg.Name = "TrollCarryUI"
+		sg.ResetOnSpawn = false
+		pcall(function() sg.Parent = game:GetService("CoreGui") end)
+		if not sg.Parent then sg.Parent = lp:WaitForChild("PlayerGui") end
+		carryGui = sg
+		local frame = Instance.new("Frame")
+		frame.Size = UDim2.new(0, 65, 0, 140)
+		frame.Position = UDim2.new(1, -85, 0.5, -70)
+		frame.BackgroundTransparency = 1
+		frame.Parent = sg
+		local upBtn = Instance.new("TextButton")
+		upBtn.Size = UDim2.new(1, 0, 0.5, -5)
+		upBtn.Text = "▲"
+		upBtn.TextScaled = true
+		upBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+		upBtn.BackgroundTransparency = 0.2
+		upBtn.TextColor3 = Color3.new(1, 1, 1)
+		upBtn.Parent = frame
+		local dnBtn = Instance.new("TextButton")
+		dnBtn.Size = UDim2.new(1, 0, 0.5, -5)
+		dnBtn.Position = UDim2.new(0, 0, 0.5, 5)
+		dnBtn.Text = "▼"
+		dnBtn.TextScaled = true
+		dnBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+		dnBtn.BackgroundTransparency = 0.2
+		dnBtn.TextColor3 = Color3.new(1, 1, 1)
+		dnBtn.Parent = frame
+		upBtn.MouseButton1Down:Connect(function() carryUp = true end)
+		upBtn.MouseButton1Up:Connect(function() carryUp = false end)
+		upBtn.MouseLeave:Connect(function() carryUp = false end)
+		dnBtn.MouseButton1Down:Connect(function() carryDn = true end)
+		dnBtn.MouseButton1Up:Connect(function() carryDn = false end)
+		dnBtn.MouseLeave:Connect(function() carryDn = false end)
+		carryAdjConn = RunService.RenderStepped:Connect(function()
+			if carryUp then carryY += 0.5 end
+			if carryDn then carryY -= 0.5 end
+		end)
+	end
+	local function stopCarry()
+		carryOn = false
+		if carryConn then carryConn:Disconnect(); carryConn = nil end
+		destroyCarryUI()
+		local char = lp.Character
+		if char then
+			local hum = getHum(char)
+			local hrp = getRoot(char)
+			if hum then hum.PlatformStand = false end
+			if hrp then
+				hrp.Velocity = Vector3.zero
+				hrp.RotVelocity = Vector3.zero
+				hrp.CFrame = hrp.CFrame * CFrame.Angles(math.rad(-90), 0, 0)
+			end
+			for _, part in ipairs(char:GetDescendants()) do
+				if part:IsA("BasePart") then
+					part.Massless = false
+					part.CanCollide = true
+				end
+			end
+		end
+	end
+	local function startCarry()
+		stopCarry()
+		local p = needTarget()
+		if not p or not p.Character then return end
+		local hum = getHum()
+		if not hum then return end
+		carryOn = true
+		carryY = -7
+		hum.PlatformStand = true
+		makeCarryUI()
+		carryConn = RunService.Heartbeat:Connect(function()
+			if not gui.Parent then stopCarry() return end
+			local tRoot = target and target.Character and target.Character:FindFirstChild("HumanoidRootPart")
+			local myChar = lp.Character
+			local myRoot = getRoot(myChar)
+			local myHum = getHum(myChar)
+			if not (tRoot and myRoot and myHum) then return end
+			for _, part in ipairs(myChar:GetDescendants()) do
+				if part:IsA("BasePart") then
+					part.CanCollide = (part.Name == "HumanoidRootPart" or part.Name == "Torso" or part.Name == "UpperTorso")
+					part.Massless = true
+				end
+			end
+			if (tRoot.AssemblyLinearVelocity or tRoot.Velocity).Y < -40 and carryY > -7 then
+				carryY = -7
+			end
+			myRoot.CFrame = CFrame.new(tRoot.Position.X, tRoot.Position.Y + carryY, tRoot.Position.Z) * CFrame.Angles(math.rad(90), 0, 0)
+			myRoot.Velocity = Vector3.new(0, 15, 0)
+			myRoot.RotVelocity = Vector3.zero
+		end)
+		say("Carry ON (use buttons to adjust height).")
+	end
+
+	-- ===== Whip Target =====
+	local whipOn, whipConn, whipTrack = false, nil, nil
+	local function stopWhip()
+		whipOn = false
+		if whipConn then whipConn:Disconnect(); whipConn = nil end
+		if whipTrack then pcall(function() whipTrack:Stop() end); whipTrack = nil end
+		local hum = getHum()
+		if hum then pcall(function() hum.PlatformStand = false end) end
+	end
+	local function startWhip()
+		stopWhip()
+		local p = needTarget()
+		if not p or not p.Character then return end
+		local char = lp.Character
+		if not hasLowerTorso(char) then
+			say("Whip Target requires R15.")
+			return
+		end
+		local hum = getHum(char)
+		local animator = ensureAnimator(hum)
+		if not animator then return end
+		whipOn = true
+		pcall(function() hum.PlatformStand = false end)
+		local a = Instance.new("Animation")
+		a.AnimationId = "rbxassetid://86151037747413"
+		whipTrack = animator:LoadAnimation(a)
+		whipTrack.Priority = Enum.AnimationPriority.Action4
+		whipTrack:Play()
+		whipTrack:AdjustSpeed(1.5)
+		whipConn = RunService.Heartbeat:Connect(function()
+			if not gui.Parent then stopWhip() return end
+			local tRoot = target and target.Character and target.Character:FindFirstChild("HumanoidRootPart")
+			local myRoot = getRoot()
+			if  not (tRoot and myRoot) then return end
+			local rel = tRoot.CFrame * CFrame.new(0, 0, 3)
+			local dest = Vector3.new(rel.Position.X, tRoot.Position.Y, rel.Position.Z)
+			local look = Vector3.new(dest.X - tRoot.Position.X, 0, dest.Z - tRoot.Position.Z)
+			if look.Magnitude <= 0.1 then
+				local lv = tRoot.CFrame.LookVector
+				look = Vector3.new(-lv.X, 0, -lv.Z)
+				if look.Magnitude <= 0.1 then look = Vector3.new(0, 0, -1) end
+			end
+			myRoot.CFrame = CFrame.new(dest, dest + look)
+			myRoot.Velocity = Vector3.zero
+			myRoot.RotVelocity = Vector3.zero
+			if whipTrack and not whipTrack.IsPlaying then
+				pcall(function() whipTrack:Play(); whipTrack:AdjustSpeed(1.5) end)
+			end
+		end)
+		say("Whipping " .. p.DisplayName)
+	end
+
+	-- ===== Punch Target =====
+	local punchOn, punchConn, punchTrack = false, nil, nil
+	local function stopPunch()
+		punchOn = false
+		if punchConn then punchConn:Disconnect(); punchConn = nil end
+		if punchTrack then pcall(function() punchTrack:Stop() end); punchTrack = nil end
+		local hum = getHum()
+		if hum then pcall(function() hum.PlatformStand = false end) end
+	end
+	local function startPunch()
+		stopPunch()
+		local p = needTarget()
+		if not p or not p.Character then return end
+		local char = lp.Character
+		local hum = getHum(char)
+		local animator = ensureAnimator(hum)
+		if not (char and hum and animator) then return end
+		punchOn = true
+		pcall(function() hum.PlatformStand = false end)
+		local a = Instance.new("Animation")
+		a.AnimationId = isR15(char) and "rbxassetid://99593375638616" or "rbxassetid://126753849"
+		punchTrack = animator:LoadAnimation(a)
+		punchTrack.Priority = Enum.AnimationPriority.Action4
+		punchTrack:Play()
+		punchTrack:AdjustSpeed(1.5)
+		punchConn = RunService.Heartbeat:Connect(function()
+			if not gui.Parent then stopPunch() return end
+			local tRoot = target and target.Character and target.Character:FindFirstChild("HumanoidRootPart")
+			local myRoot = getRoot()
+			if not (tRoot and myRoot) then return end
+			local rel = tRoot.CFrame * CFrame.new(0, 0, -2.5)
+			local dest = Vector3.new(rel.Position.X, tRoot.Position.Y, rel.Position.Z)
+			myRoot.CFrame = (tRoot.Position - dest).Magnitude > 0.1
+				and CFrame.new(dest, tRoot.Position)
+				or (CFrame.new(dest) * (tRoot.CFrame - tRoot.CFrame.Position))
+			myRoot.Velocity = Vector3.zero
+			myRoot.RotVelocity = Vector3.zero
+			if punchTrack and not punchTrack.IsPlaying then
+				pcall(function() punchTrack:Play(); punchTrack:AdjustSpeed(1.5) end)
+			end
+		end)
+		say("Punching " .. p.DisplayName)
+	end
+
+	-- ===== UI: player list =====
+	cap(page, "PLAYERS", 2, 0, 120)
+	local listF = new("ScrollingFrame", {
+		Position = P(0, 16), Size = P(188, 274), BackgroundTransparency = 1, BorderSizePixel = 0,
+		ScrollBarThickness = 3, ScrollBarImageColor3 = ACC,
+		CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y,
+		ScrollingDirection = Enum.ScrollingDirection.Y,
+	}, page)
+	listF:SetAttribute("NoLook", true)
+	new("UIListLayout", { Padding = UDim.new(0, 4), SortOrder = Enum.SortOrder.LayoutOrder }, listF)
+	new("UIPadding", { PaddingBottom = UDim.new(0, 6), PaddingRight = UDim.new(0, 4) }, listF)
+
+	-- ===== UI: info card =====
+	local info = card(page, 198, 0, 290, 56)
+	info:SetAttribute("NoLook", true)
+	local infoImg = new("ImageLabel", { BackgroundColor3 = FIELD, BorderSizePixel = 0, Position = P(8, 8), Size = P(40, 40), Image = "" }, info)
+	corner(infoImg, 20)
+	local infoName = label(info, { Text = "No player selected", Font = Enum.Font.GothamBold, TextSize = 13, Position = P(58, 9), Size = P(224, 18), TextTruncate = Enum.TextTruncate.AtEnd })
+	local infoUser = label(info, { Text = "", TextColor3 = MUTED, TextSize = 11, Position = P(58, 29), Size = P(224, 16) })
+
+	local function updateInfo()
+		info.BackgroundColor3 = CARD
+		infoImg.BackgroundColor3 = FIELD
+		infoName.TextColor3 = T.text
+		infoUser.TextColor3 = MUTED
+		if target and target.Parent then
+			infoName.Text = target.DisplayName
+			infoUser.Text = "@" .. target.Name
+			infoImg.Image = "rbxthumb://type=AvatarHeadShot&id=" .. target.UserId .. "&w=150&h=150"
+		else
+			infoName.Text = "No player selected"
+			infoUser.Text = ""
+			infoImg.Image = ""
+		end
+	end
+
+	local function stopAll()
+		fstop()
+		if syncOn then stopSync() end
+		if specOn then setSpectate(false) end
+		if hideOn then setHide(false) end
+		if hugOn then stopHug() end
+		if sitOn then stopSit() end
+		if bpOn then stopBackpack() end
+		if carryOn then stopCarry() end
+		if whipOn then stopWhip() end
+		if punchOn then stopPunch() end
+	end
+
+	local rebuildList
+	rebuildList = function()
+		for _, c in ipairs(listF:GetChildren()) do
+			if c:IsA("GuiObject") then c:Destroy() end
+		end
+		listF.ScrollBarImageColor3 = ACC
+		local others = {}
+		for _, p in ipairs(Players:GetPlayers()) do
+			if p ~= lp then others[#others + 1] = p end
+		end
+		table.sort(others, function(a, b) return a.DisplayName:lower() < b.DisplayName:lower() end)
+		if #others == 0 then
+			label(listF, { Text = "No other players here.", TextColor3 = MUTED, TextSize = 11, Size = UDim2.new(1, 0, 0, 20) })
+		end
+		for i, p in ipairs(others) do
+			local sel = target == p
+			local r = new("TextButton", { Text = "", AutoButtonColor = false, BackgroundColor3 = sel and CARD or FIELD, BorderSizePixel = 0, LayoutOrder = i, Size = UDim2.new(1, 0, 0, 34) }, listF)
+			corner(r, 8)
+			new("UIStroke", { Color = ACC, Thickness = 1.5, Transparency = sel and 0 or 1, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, r)
+			local im = new("ImageLabel", { BackgroundColor3 = BTN, BorderSizePixel = 0, Position = P(6, 4), Size = P(26, 26), Image = "rbxthumb://type=AvatarHeadShot&id=" .. p.UserId .. "&w=150&h=150" }, r)
+			corner(im, 13)
+			label(r, { Text = p.DisplayName, Font = Enum.Font.GothamBold, TextSize = 11, TextTruncate = Enum.TextTruncate.AtEnd, Position = P(38, 3), Size = P(140, 14) })
+			label(r, { Text = "@" .. p.Name, TextColor3 = MUTED, TextSize = 9, TextTruncate = Enum.TextTruncate.AtEnd, Position = P(38, 18), Size = P(140, 12) })
+			r.MouseButton1Click:Connect(function()
+				if target ~= p then stopAll() end
+				target = p
+				say("Target: " .. p.DisplayName)
+				rebuildList()
+				updateInfo()
+				if refreshToggles then refreshToggles() end
+			end)
+		end
+	end
+
+	Players.PlayerAdded:Connect(function() if gui.Parent then rebuildList() end end)
+	Players.PlayerRemoving:Connect(function(p)
+		if not gui.Parent then return end
+		if p == target then
+			stopAll()
+			target = nil
+			say("Target left the server.")
+			updateInfo()
+			if refreshToggles then refreshToggles() end
+		end
+		task.defer(rebuildList)
+	end)
+
+	-- ===== UI: action buttons (scrollable) =====
+	local actF = new("ScrollingFrame", {
+		Position = P(198, 62), Size = P(292, 190), BackgroundTransparency = 1, BorderSizePixel = 0,
+		ScrollBarThickness = 3, ScrollBarImageColor3 = ACC,
+		CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y,
+		ScrollingDirection = Enum.ScrollingDirection.Y,
+	}, page)
+	actF:SetAttribute("NoLook", true)
+
+	local toggles = {}
+	local function actBtn(text, col, row, fn)
+		local b = tile(actF, text, { Position = P(col * 146, row * 36), Size = P(138, 30), TextSize = 11 })
+		b.MouseButton1Click:Connect(fn)
+		return b
+	end
+	local function mkToggle(name, col, row, isOn, onClick)
+		local b = actBtn(name, col, row, function()
+			onClick()
+			refreshToggles()
+		end)
+		toggles[#toggles + 1] = { b = b, name = name, isOn = isOn }
+		return b
+	end
+	refreshToggles = function()
+		for _, t in ipairs(toggles) do
+			local on = t.isOn()
+			t.b.Text = t.name .. ": " .. (on and "ON" or "OFF")
+			t.b.BackgroundColor3 = on and ACC or BTN
+			t.b.TextColor3 = on and WHITE or T.text
+		end
+	end
+
+	actBtn("Steal Fit", 0, 0, stealFit)
+	actBtn("Go To", 1, 0, function()
+		local p = needTarget()
+		local tr = p and p.Character and p.Character:FindFirstChild("HumanoidRootPart")
+		local r = getRoot()
+		if tr and r then
+			r.CFrame = tr.CFrame * CFrame.new(0, 0, 3)
+			say("Teleported next to " .. p.DisplayName)
+		end
+	end)
+
+	mkToggle("Stand", 0, 1, function() return fmode == "stand" end, function()
+		if fmode == "stand" then fstop() return end
+		if needTarget() then fstart("stand") end
+	end)
+	local sideBtn = actBtn("Side: BACK", 1, 1, function()
+		sideIdx = sideIdx % #SIDES + 1
+		say("Stand side: " .. SIDES[sideIdx])
+	end)
+	sideBtn.MouseButton1Click:Connect(function() sideBtn.Text = "Side: " .. SIDES[sideIdx] end)
+
+	mkToggle("Headstand", 0, 2, function() return fmode == "head" end, function()
+		if fmode == "head" then fstop() return end
+		if needTarget() then fstart("head") end
+	end)
+	mkToggle("Sync Anim", 1, 2, function() return syncOn end, function()
+		if syncOn then stopSync() return end
+		if needTarget() then startSync() end
+	end)
+
+	mkToggle("Spectate", 0, 3, function() return specOn end, function()
+		if specOn then setSpectate(false) return end
+		if needTarget() then setSpectate(true) end
+	end)
+	mkToggle("Hide", 1, 3, function() return hideOn end, function()
+		if hideOn then setHide(false) return end
+		if needTarget() then setHide(true) end
+	end)
+
+	local emoteTok = 0
+	actBtn("Copy Emote", 0, 4, function()
+		if not needTarget() then return end
+		startSync()
+		emoteTok += 1
+		local my = emoteTok
+		refreshToggles()
+		say("Copying their emote for 8s...")
+		task.delay(8, function()
+			if emoteTok == my and syncOn then
+				stopSync()
+				refreshToggles()
+				say("Copy emote finished.")
+			end
+		end)
+	end)
+	actBtn("Stop Anim", 1, 4, function()
+		emoteTok += 1
+		stopSync()
+		refreshToggles()
+		say("Stopped copied animations.")
+	end)
+
+	mkToggle("Hug", 0, 5, function() return hugOn end, function()
+		if hugOn then stopHug() return end
+		startHug()
+	end)
+	mkToggle("Sit", 1, 5, function() return sitOn end, function()
+		if sitOn then stopSit() return end
+		startSit()
+	end)
+
+	mkToggle("Backpack", 0, 6, function() return bpOn end, function()
+		if bpOn then stopBackpack() return end
+		startBackpack()
+	end)
+	mkToggle("Carry", 1, 6, function() return carryOn end, function()
+		if carryOn then stopCarry() return end
+		startCarry()
+	end)
+
+	mkToggle("Whip", 0, 7, function() return whipOn end, function()
+		if whipOn then stopWhip() return end
+		startWhip()
+	end)
+	mkToggle("Punch", 1, 7, function() return punchOn end, function()
+		if punchOn then stopPunch() return end
+		startPunch()
+	end)
+
 rebuildList()
 updateInfo()
 refreshToggles()
