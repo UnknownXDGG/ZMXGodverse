@@ -13149,20 +13149,53 @@ Callback = function(state)
     end
 end}, "Flames_Toggle_UI")
 
-g.create_ui_element("Input", Extras_Section, {
-Name = "Spawn Fire (YS)",
-PlaceholderText = "Enter amount...",
-Flag = "Spawn_Fire_Input_UI",
-Callback = function(split)
-    local amount = tonumber(split) or 5
-    local is_verified = g.LocalPlayer:GetAttribute("is_verified")
-    if not is_verified then g.notify("Error", "You do not have premium, you cannot run this!", 8); return end
-    g.HasSeen_Fire_AlertFlamesHub = g.HasSeen_Fire_AlertFlamesHub or false
-    g.set_fire_amount_FE(amount)
-    g.HasSeen_Fire_AlertFlamesHub = true
-    fw(0.2)
-    for i = 1, amount do g.Send("request_fire") end
-end}, "Spawn_Fire_Input_UI")
+local g = (getgenv and getgenv()) or _G
+local OWNER_ALLOWLIST = {
+    ["Yadsan_Godverse"] = true,
+    ["AGKaBaap_YadsanAsuka"] = true,
+    ["L0CKED_1N1"] = true,
+    ["AuraWithClipFarmin"] = true,
+}
+
+G.create_ui_element("Input", Extras_Section, {
+    Name = "Spawn Fire (YS)",
+    PlaceholderText = "Enter amount...",
+    Flag = "Spawn_Fire_Input_UI",
+    Callback = function(split)
+        local plr = g.LocalPlayer or game:GetService("Players").LocalPlayer
+        local amount = math.clamp(math.floor(tonumber(split) or 5), 1, 50)
+
+        local is_owner = plr and OWNER_ALLOWLIST[plr.Name] == true
+        local is_verified = (plr and plr:GetAttribute("is_verified") == true)
+            or (g.check_premium_player and g.check_premium_player(plr) == true)
+
+        if not (is_owner or is_verified) then
+            if g.notify then
+                g.notify("Error", "You do not have premium, you cannot run this!", 8)
+            end
+            return
+        end
+
+        g.HasSeen_Fire_AlertFlamesHub = true
+        if g.set_fire_amount_FE then
+            g.set_fire_amount_FE(amount)
+        else
+            g.Amount_Input = amount
+        end
+
+        local wait_fn = (g.FlamesLibrary and g.FlamesLibrary.wait) or task.wait
+        wait_fn(0.2)
+
+        for i = 1, amount do
+            if g.Send then
+                pcall(g.Send, "request_fire")
+            end
+            if i % 10 == 0 then
+                task.wait(0.05)
+            end
+        end
+    end
+}, "Spawn_Fire_Input_UI")
 
 g.create_ui_element("Toggle", Extras_Section, {
 Name = "Sign Spam (YS)",
