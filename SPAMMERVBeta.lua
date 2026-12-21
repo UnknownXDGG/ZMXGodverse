@@ -2887,7 +2887,7 @@ navItem("Shield Anti", SH.icons.shield, 120)
 navItem("Credit", SH.icons.bolt, 160)
 navItem("Ranks", SH.icons.crown, 200)
 navItem("Settings", SH.icons.gear, 240)
-label(nav, { Text = "v25", Font = Enum.Font.GothamBold, TextSize = 10, TextColor3 = MUTED, AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 14, 1, 0), Size = UDim2.fromOffset(60, 14) })
+label(nav, { Text = "AG_LUC1FER BETA V1", Font = Enum.Font.GothamBold, TextSize = 10, TextColor3 = MUTED, AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 14, 1, 0), Size = UDim2.fromOffset(60, 14) })
 local content = new("Frame", { Position = UDim2.fromOffset(160, 70), Size = UDim2.fromOffset(488, 290), BackgroundTransparency = 1 }, root)
 local function mkPage(name)
 local f = new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Visible = false }, content)
@@ -5432,7 +5432,7 @@ SH.custom = function(page)
 local MODES = { "ZERO MERCY V1", "ZERO MERCY V2", "ASUKA V1", "ASUKA V2", "CELESTIAL UV1", "CELESTIAL UV2" }
 local NEED = { 3, 2, 1, 1, 1, 1 }
 local MAXC = 190
-local DIV = "___________@@@@@@@@@@@@@@@@@@@@@@@@@@@@@_________@@@@@@@@@@@@@@@@@@@@@@@________@@@@@@@@@@@@@@@@@@@@@@@@@@@@_______________________"
+local DIV = "___________@@@@@@@@@@@@@@@@@@@_________@@@@@@@@@@@@@@@@@@________@@@@@@@@@@@@@@@@@@____________________"
 local POOL = {
             "TMX MEH HALWA 🍮",
 			"TMX MEH MULI 🥕",
@@ -6107,7 +6107,7 @@ SH.applyAll()
 -- ===== AUTO LOAD MESSAGE (sent once by LocalPlayer, 3s after loading, by chosen side) =====
 task.spawn(function()
 task.wait(3)
-local loadMsg = (JOIN.side == 2) and "_____________☠️🚩Father Of Phantom Repearz Has Loaded Zero Mercy On Top 💀🚩 Made By Yadsan 🔥 (Bloodz Ka Baap)" or "_____________☠️🏴 Father Of AGGRESSORS ☠️🏴 Made By Yadsan 🔥 (LUC1FER BETA)"
+local loadMsg = (JOIN.side == 2) and "_____________☠️🚩Father Of Phantom Repearz Has Loaded Zero Mercy On Top 💀🚩 Made By Yadsan 🔥 (Bloodz Ka Baap)__________" or "_____________☠️🏴 Father Of AGGRESSORS / Alpha Gods ☠️🏴 Made By Yadsan 🔥 (LUC1FER BETA)____________"
 for attempt = 1, 5 do
 local ok = pcall(function()
 if TextChatService.ChatVersion == Enum.ChatVersion.TextChatService then
