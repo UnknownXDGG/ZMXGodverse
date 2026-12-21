@@ -6,13 +6,13 @@ local TweenService = game:GetService("TweenService")
 local RunService = game:GetService("RunService")
 local lp = Players.LocalPlayer
 local pg = lp:WaitForChild("PlayerGui")
-for _, n in ipairs({ "VishnuSpammer", "VSLoading" }) do
+for _, n in ipairs({ "YadsanSpammer", "YadsanLoading" }) do
 local o = pg:FindFirstChild(n)
 if o then o:Destroy() end
 end
-local OWNER_NAME = "VISHNU"
-local RP_NAME = "\u{1F525}LORD VISHNU SPAMMER \u{1F525}"
-local RP_BIO = "\u{1F4A5}" .. lp.DisplayName .. " GOD HAS ARRIVED \u{1F4A5}"
+local OWNER_NAME = "Yadsan"
+local RP_NAME = "\u{1F525}YADSAN XD SPAMMER \u{1F525}"
+local RP_BIO = "\u{1F4A5}" .. lp.DisplayName .. "CS GOD HAS ARRIVED \u{1F4A5}"
 local LOAD_TIME = 7
 local SONG_IDS = { 135862064486942 }
 local PIC_ASSET_ID = nil
@@ -1366,35 +1366,48 @@ return (getcustomasset or getsynasset)("VishnuSpammer_pic_v6.jpg")
 end)
 if ok and res then PIC = res end
 end
-local SPECIALS = { "VISHNU ka raaj", "samrajya hamara", "hum hain VISHNU", "sher aaya", "VISHNU zindabad", "ab teri baari", "VISHNU on fire", "raaj chalega", "yahan sirf VISHNU", "VISHNU aaya" }
+local SPECIALS = { "Yadsan ka raaj", "samrajya hamara", "hum hain Yadsan", "sher aaya", "Yadsan zindabad", "ab teri baari", "Yadsan on fire", "raaj chalega", "yahan sirf Yadsan", "Yadsan aaya" }
 for i = #SPECIALS, 1, -1 do
 if SPECIALS[i]:lower():find("vishnu", 1, true) then table.remove(SPECIALS, i) end
 end
-local SPECIAL_MODES = { "Auto loop (all)" }
+local SPECIAL_MODES = { "Auto loop" }
 for _, v in ipairs(SPECIALS) do table.insert(SPECIAL_MODES, v) end
 local POOLS = {
-Taunt = { "Harne ke bad rona mt", "ab kahan bhagega", "ye toh trailer tha", "picture abhi baaki hai", "dekh ke seekh le",
-"ab apni baari aayi", "sabr rakh aur dekh", "hum aa gaye bhai", "ab maza aayega", "game ab hamara hai", "ab dekh tamasha",
-"tension mat le bhai", "pehle practice kar le", "next time better luck", "ab teri baari beta", "hum yahin hain bhai",
-"aaj toh hum hi hum", "line mein aa jao", "chalo ab shuru karein", "aaja ab samne", "ab dikhao kya hai", "tu bas dekhta ja",
-"scoreboard bol raha hai", "dil chhota mat kar", "ek aur round ho jaye", "sab kuch hamara hai", "naya round naya jalwa",
-"hum jeet gaye bhai", "ab khel shuru", "dekh ke chal bhai" },
-Funny = { "wifi band hai kya", "popcorn le aao sab", "ctrl+z kar le yaar", "tutorial dobara dekh le", "practice mode on kar le",
-"chai pila de pehle", "nap time ho gaya", "referee bula lo", "ab toh hasi aa gayi", "bhai tu rehne de na", "thoda aur practice kar le",
-"loading hi chal rahi hai", "buffering ho gaya kya", "battery low lag rahi hai", "pause daba ke so ja", "game thoda slow hai",
-"ping ne dhoka diya", "aaj mood off hai kya", "chai thandi ho gayi", "ek minute ruk ja", "restart maar le bhai", "update aa gaya hai",
-"internet check kar le", "tu sach me gamer hai", "kya scene hai bhai", "aaj ka plan kya hai", "bhai thoda hans de",
-"ye kya ho gaya", "sab log dekh rahe hain", "chill maar bhai" },
-Boss = { "raaj hamara hai", "naam yaad rakhna VISHNU", "server ka raja VISHNU", "yahan sirf VISHNU chalega", "boss yahan hai",
-"ye server hamara hai", "VISHNU level alag hai", "king aaya hai", "taaj hamara hai", "ye hai asli boss", "samrajya hamara hai",
-"VISHNU ka jalwa", "VISHNU ka daur hai", "sher aaya sher", "VISHNU ka naam kaafi hai", "yahan VISHNU ka raaj", "VISHNU ki entry",
-"chhaa gaye VISHNU", "VISHNU forever", "VISHNU ka swag", "ye VISHNU ka area hai", "sab VISHNU ke fan", "VISHNU aaya sab ruk jao",
-"VISHNU squad ready", "VISHNU ka zamaana", "VISHNU zindabad", "VISHNU mode ON", "hum jeet gaye" },
-Hype = { "VISHNU on top", "chat pe raaj hamara", "ye hai asli entry", "full power on", "legend aaya hai", "hum aa gaye bhai log",
-"ye hai asli game", "naam hi kaafi hai", "ab dekhna maza", "line laga lo sab", "aaj raat hamari hai", "dhoom machayenge",
-"VISHNU squad aa gayi", "ye entry yaad rahegi", "GG VISHNU", "full volume pe raaj", "legend mode ON", "sab ke dil mein VISHNU",
-"show shuru", "dekho dekho kaun aaya", "aaj sab celebrate karo", "party shuru ho gayi", "music on kar do", "volume full kar do",
-"ye hai asli mazaa", "josh full on", "dil khush ho gaya", "mood ekdum top" },
+Taunt = { "🔥✨ tmx GODZILA POWER SONIC BEEM UNLEASHED 100% MAXIMUM DESTRUCTION OVERLOAD 🔥✨",
+    "😝☄️ tmx SUPER ULTRA BRAZIL TIGER GORILLA PUNCH COMING THROUGH WITH UNSTOPPABLE JUNGLE FURY RAGE 😝☄️",
+    "✨☀️ tmx SUPER MEGA POWER WAVE TSUNAMI BLAST ACTIVATED ACROSS THE ENTIRE SERVER DIMENSION ✨☀️",
+    "🔥👾 tmx ULTIMATE BEAST MODE ACTIVATED: GODZILA ROAR COMBINED WITH TIGER SPEED AND GORILLA SMASH 🔥👾",
+    "☀️☄️ tmx ULTIMATE SONIC BEEM DESTRUCTION RAY BURNING DOWN EVERYTHING IN SIGHT ☀️☄️",
+    "🔮😝 tmx BRAZIL TIGER HYPER DRIFT KICK MEETS GORILLA EARTHQUAKE SMASH COMBO OF DOOM 🔮😝",
+    "✨🔥 tmx MEGA POWER WAVE IS OVERWHELMING THE ENTIRE SERVER WITH TIDAL WAVE TSUNAMI ENERGY ✨🔥",
+    "👾🎍 tmx WARNING: GODZILA POWER IS COMPLETELY UNSTOPPABLE IN THE CHAT ROOM RIGHT NOW 👾🎍" },
+Funny = { "🔥😝 tmx GORILLA PUNCH EARTHQUAKE SHAKE CAUSING MASSIVE DAMAGE EVERYWHERE 🔥😝",
+    "✨🎐 tmx SONIC BEEM CHARGING UP TO MAXIMUM OVERDRIVE POWER LEVEL INFINITE LIGHTNING SPEED ✨🎐",
+    "☀️👾 tmx BRAZIL TIGER JUNGLE FURY SAVAGE ATTACK SWEEPING AWAY ALL OPPONENTS IN THE ARENA ☀️👾",
+    "🔮☄️ tmx MEGA POWER WAVE WASHING AWAY EVERY SINGLE PLAYER WITH AN OCEANIC TSUNAMI STORM 🔮☄️",
+    "🔥✨ tmx GODZILA ATOMIC BREATH READY TO FIRE ACROSS THE SKIES BRINGING TOTAL ANNIHILATION 🔥✨",
+    "😝☀️ tmx ULTRA SUPER SAIYAN GORILLA RAGE UNLEASHED WITH PRIMAL INSTINCT 😝☀️",
+    "🎐🔮 tmx SONIC BEEM SPEED OF LIGHT BEATDOWN LEAVING ONLY ELECTRIC SPARKS IN THE AIR 🎐🔮",
+    "☄️👾 tmx BRAZIL TIGER CLAW SLASH OF DOOM CUTTING THROUGH DIMENSIONS WITH HYPER PRECISION ☄️👾",
+    "✨🔥 tmx SUPER MEGA POWER WAVE TSUNAMI STORM CRASHING INTO THE MAIN GATES WITH FORCE ✨🔥" },
+Boss = { "😝🎐 tmx GODZILA VS GORILLA ULTIMATE CLASH OF THE TITANS BATTLE OF THE CENTURY 😝🎐",
+    "🔥🔮 tmx SONIC BEEM THUNDERSTORM STRIKE SHATTERING THE SOUND BARRIER 🔥🔮",
+    "🎍✨ tmx BRAZIL TIGER HYPER DRIFT KICK DRIFTING ACROSS THE MAP AT LIGHTNING SPEED 🎍✨",
+    "☀️☄️ tmx MEGA POWER WAVE MAXIMUM OVERDRIVE TIDAL WAVE ENERGY SURGE ACTIVATED ☀️☄️",
+    "🔥👾 tmx ULTIMATE GODZILA TAIL WHIP DESTRUCTION LEVEL 9999 ACTIVATED IN THE SECTOR 🔥👾",
+    "✨🎐 tmx GORILLA CHEST BEAT SOUNDWAVE BLAST SHAKING THE FOUNDATIONS OF THE EARTH ✨🎐",
+    "☀️☄️ tmx SONIC BEEM HYPER LASER BEAM MELTING EVERYTHING IN ITS PATH ☀️☄️",
+    "👾🔥 tmx BRAZIL TIGER SAVAGE BITE ATTACK OF THE JUNGLE KINGDOM LORDS 👾🔥",
+    "🎐🎍 tmx SUPER MEGA POWER WAVE OCEAN CRASH TIDAL WAVE DELUGE SWEEPING THE MAP CLEAN 🎐🎍" },
+Hype = { "😝🔮 tmx GODZILA KING OF THE MONSTERS ROAR ECHOING ACROSS THE ENTIRE UNIVERSE 😝🔮",
+    "🔥👾 tmx GORILLA SMASH GROUND ZERO IMPACT CRATER CREATION PROTOCOL ONLINE 🔥👾",
+    "☀️🎐 tmx SONIC BEEM LIGHTNING SPEED DASH ACROSS ALL SERVERS ☀️🎐",
+    "🔮😝 tmx BRAZIL TIGER JUNGLE KING DOMINATION REIGNING SUPREME OVER EVERYONE 🔮😝",
+    "✨☄️ tmx MEGA POWER WAVE TIDAL WAVE ONSLAUGHT SWEEPING AWAY ALL DEFENSES ✨☄️",
+    "🔥👾 tmx ULTIMATE GODZILA HEAT RAY MELTDOWN CAUSING VOLCANIC ERUPTIONS EVERYWHERE 🔥👾",
+    "🔥✨ tmx GODZILA POWER SONIC BEEM UNLEASHED 100% MAXIMUM DESTRUCTION OVERLOAD 🔥✨",
+    "😝☄️ tmx SUPER ULTRA BRAZIL TIGER GORILLA PUNCH COMING THROUGH WITH UNSTOPPABLE JUNGLE FURY RAGE 😝☄️",
+    "✨☀️ tmx SUPER MEGA POWER WAVE TSUNAMI BLAST ACTIVATED ACROSS THE ENTIRE SERVER DIMENSION ✨☀️" },
 }
 local BANNED = { "chut", "clap", "gand", "lund", "rand", "bhos", "kill", "hate", "sex" }
 for _, list in pairs(POOLS) do
@@ -2349,7 +2362,7 @@ local a0 = bg.AbsoluteSize
 if a0.X < a0.Y * 1.15 then portrait = true end
 new("TextLabel", { BackgroundTransparency = 1, Text = "CELESTIAL SYNDICATE", Font = Enum.Font.GothamBold, TextColor3 = GOLD, TextScaled = true, Position = UDim2.fromScale(0.1, 0.04), Size = UDim2.fromScale(0.8, 0.05) }, bg)
 new("TextLabel", { BackgroundTransparency = 1, Text = "CHOOSE YOUR SONS", Font = Enum.Font.GothamBlack, TextColor3 = WHITE, TextScaled = true, Position = UDim2.fromScale(0.1, 0.095), Size = UDim2.fromScale(0.8, 0.09) }, bg)
-new("TextLabel", { BackgroundTransparency = 1, Text = "Join Sons: Alpha Gods or Phantom Reaperz", Font = Enum.Font.GothamMedium, TextColor3 = Color3.fromRGB(190, 175, 130), TextScaled = true, Position = UDim2.fromScale(0.1, 0.19), Size = UDim2.fromScale(0.8, 0.04) }, bg)
+new("TextLabel", { BackgroundTransparency = 1, Text = "Join Sons: AGGRESSORS/Alpha Gods or Phantom Reaperz", Font = Enum.Font.GothamMedium, TextColor3 = Color3.fromRGB(190, 175, 130), TextScaled = true, Position = UDim2.fromScale(0.1, 0.19), Size = UDim2.fromScale(0.8, 0.04) }, bg)
 local chosen = nil
 local FATHERS = {
 { name = "FATHER OF ALPHA GODS", pic = JOIN.pic1, color = Color3.fromRGB(255, 200, 40) },
@@ -5157,14 +5170,41 @@ local NEED = { 3, 2, 1, 1, 1, 1 }
 local MAXC = 190
 local DIV = "___________@@@@@@@@@@@@@@@@@@@@@@@@@@@@@_________@@@@@@@@@@@@@@@@@@@@@@@________@@@@@@@@@@@@@@@@@@@@@@@@@@@@_______________________"
 local POOL = {
-"KHEL SHURU", "POPCORN READY HAI", "CHAI THANDI HO GAYI", "LOADING 99 PERCENT", "WIFI KAHAN HAI", "FULL VOLUME ON",
-"NAACH METER FULL", "PRANK ZINDA HAI", "GG BHAI", "NEXT ROUND SHURU", "SCOREBOARD DEKHO", "MUSIC ON KAR DO",
-"THODA HASS LE", "DANCE KAR LE", "PARTY SHURU", "JOSH FULL ON", "MOOD EKDUM TOP", "SPAMMER AAYA SPAMMER",
-"ALPHA GODS ON TOP", "CELESTIAL SYNDICATE ON TOP", "SAB LOG DEKH RAHE HAIN", "BUFFERING HO GAYA KYA", "CTRL Z KAR LE",
-"RESTART MAAR LE", "PING NE DHOKA DIYA", "BATTERY LOW LAG RAHI HAI", "CHILL MAAR BHAI", "AAJ KA PLAN KYA HAI",
-"TUTORIAL DOBARA DEKH LE", "PRACTICE MODE ON KAR LE", "UPDATE AA GAYA HAI", "REFEREE BULA LO", "NAYA ROUND NAYA JALWA",
-"LEGEND MODE ON", "SHOW SHURU", "DEKHO DEKHO KAUN AAYA", "VOLUME FULL KAR DO", "DIL KHUSH HO GAYA", "AAJ RAAT HAMARI HAI",
-"LINE LAGA LO SAB", "ENTRY YAAD RAHEGI", "FULL POWER ON", "HUM AA GAYE BHAI LOG", "AB MAZA AAYEGA", "SABR RAKH AUR DEKH",
+    "😝🔮 tmx GODZILA KING OF THE MONSTERS ROAR ECHOING ACROSS THE ENTIRE UNIVERSE 😝🔮",
+    "🔥👾 tmx GORILLA SMASH GROUND ZERO IMPACT CRATER CREATION PROTOCOL ONLINE 🔥👾",
+    "☀️🎐 tmx SONIC BEEM LIGHTNING SPEED DASH ACROSS ALL SERVERS ☀️🎐",
+    "🔮😝 tmx BRAZIL TIGER JUNGLE KING DOMINATION REIGNING SUPREME OVER EVERYONE 🔮😝",
+    "✨☄️ tmx MEGA POWER WAVE TIDAL WAVE ONSLAUGHT SWEEPING AWAY ALL DEFENSES ✨☄️",
+    "🔥👾 tmx ULTIMATE GODZILA HEAT RAY MELTDOWN CAUSING VOLCANIC ERUPTIONS EVERYWHERE 🔥👾",
+    "🔥✨ tmx GODZILA POWER SONIC BEEM UNLEASHED 100% MAXIMUM DESTRUCTION OVERLOAD 🔥✨",
+    "😝☄️ tmx SUPER ULTRA BRAZIL TIGER GORILLA PUNCH COMING THROUGH WITH UNSTOPPABLE JUNGLE FURY RAGE 😝☄️",
+    "✨☀️ tmx SUPER MEGA POWER WAVE TSUNAMI BLAST ACTIVATED ACROSS THE ENTIRE SERVER DIMENSION ✨☀️",
+	"😝🎐 tmx GODZILA VS GORILLA ULTIMATE CLASH OF THE TITANS BATTLE OF THE CENTURY 😝🎐",
+    "🔥🔮 tmx SONIC BEEM THUNDERSTORM STRIKE SHATTERING THE SOUND BARRIER 🔥🔮",
+    "🎍✨ tmx BRAZIL TIGER HYPER DRIFT KICK DRIFTING ACROSS THE MAP AT LIGHTNING SPEED 🎍✨",
+    "☀️☄️ tmx MEGA POWER WAVE MAXIMUM OVERDRIVE TIDAL WAVE ENERGY SURGE ACTIVATED ☀️☄️",
+    "🔥👾 tmx ULTIMATE GODZILA TAIL WHIP DESTRUCTION LEVEL 9999 ACTIVATED IN THE SECTOR 🔥👾",
+    "✨🎐 tmx GORILLA CHEST BEAT SOUNDWAVE BLAST SHAKING THE FOUNDATIONS OF THE EARTH ✨🎐",
+    "☀️☄️ tmx SONIC BEEM HYPER LASER BEAM MELTING EVERYTHING IN ITS PATH ☀️☄️",
+    "👾🔥 tmx BRAZIL TIGER SAVAGE BITE ATTACK OF THE JUNGLE KINGDOM LORDS 👾🔥",
+    "🎐🎍 tmx SUPER MEGA POWER WAVE OCEAN CRASH TIDAL WAVE DELUGE SWEEPING THE MAP CLEAN 🎐🎍",
+    "🔥😝 tmx GORILLA PUNCH EARTHQUAKE SHAKE CAUSING MASSIVE DAMAGE EVERYWHERE 🔥😝",
+    "✨🎐 tmx SONIC BEEM CHARGING UP TO MAXIMUM OVERDRIVE POWER LEVEL INFINITE LIGHTNING SPEED ✨🎐",
+    "☀️👾 tmx BRAZIL TIGER JUNGLE FURY SAVAGE ATTACK SWEEPING AWAY ALL OPPONENTS IN THE ARENA ☀️👾",
+    "🔮☄️ tmx MEGA POWER WAVE WASHING AWAY EVERY SINGLE PLAYER WITH AN OCEANIC TSUNAMI STORM 🔮☄️",
+    "🔥✨ tmx GODZILA ATOMIC BREATH READY TO FIRE ACROSS THE SKIES BRINGING TOTAL ANNIHILATION 🔥✨",
+    "😝☀️ tmx ULTRA SUPER SAIYAN GORILLA RAGE UNLEASHED WITH PRIMAL INSTINCT 😝☀️",
+    "🎐🔮 tmx SONIC BEEM SPEED OF LIGHT BEATDOWN LEAVING ONLY ELECTRIC SPARKS IN THE AIR 🎐🔮",
+    "☄️👾 tmx BRAZIL TIGER CLAW SLASH OF DOOM CUTTING THROUGH DIMENSIONS WITH HYPER PRECISION ☄️👾",
+    "✨🔥 tmx SUPER MEGA POWER WAVE TSUNAMI STORM CRASHING INTO THE MAIN GATES WITH FORCE ✨🔥",
+	"🔥✨ tmx GODZILA POWER SONIC BEEM UNLEASHED 100% MAXIMUM DESTRUCTION OVERLOAD 🔥✨",
+    "😝☄️ tmx SUPER ULTRA BRAZIL TIGER GORILLA PUNCH COMING THROUGH WITH UNSTOPPABLE JUNGLE FURY RAGE 😝☄️",
+    "✨☀️ tmx SUPER MEGA POWER WAVE TSUNAMI BLAST ACTIVATED ACROSS THE ENTIRE SERVER DIMENSION ✨☀️",
+    "🔥👾 tmx ULTIMATE BEAST MODE ACTIVATED: GODZILA ROAR COMBINED WITH TIGER SPEED AND GORILLA SMASH 🔥👾",
+    "☀️☄️ tmx ULTIMATE SONIC BEEM DESTRUCTION RAY BURNING DOWN EVERYTHING IN SIGHT ☀️☄️",
+    "🔮😝 tmx BRAZIL TIGER HYPER DRIFT KICK MEETS GORILLA EARTHQUAKE SMASH COMBO OF DOOM 🔮😝",
+    "✨🔥 tmx MEGA POWER WAVE IS OVERWHELMING THE ENTIRE SERVER WITH TIDAL WAVE TSUNAMI ENERGY ✨🔥",
+    "👾🎍 tmx WARNING: GODZILA POWER IS COMPLETELY UNSTOPPABLE IN THE CHAT ROOM RIGHT NOW 👾🎍",
 }
 local bag = {}
 local function nextItem()
@@ -5387,7 +5427,7 @@ cap(cc, "SERVER", 14, 156)
 copyBtn(cc, "https://discord.gg/gW65gk7tg", "https://discord.gg/gW65gk7tg", 170, 11)
 cap(cc, "INSTAGRAM", 14, 206)
 copyBtn(cc, "leader_6832", "leader_6832", 220)
-label(cc, { Text = "tap a name to copy it", TextColor3 = MUTED, TextSize = 10, Position = UDim2.fromOffset(0, 262), Size = UDim2.new(1, 0, 0, 14), TextXAlignment = Enum.TextXAlignment.Center })
+label(cc, { Text = "tap a name to copy it Lucifer Beta", TextColor3 = MUTED, TextSize = 10, Position = UDim2.fromOffset(0, 262), Size = UDim2.new(1, 0, 0, 14), TextXAlignment = Enum.TextXAlignment.Center })
 end
 local function paintPrimary(b, g, on)
 g.Parent.BackgroundColor3 = on and WHITE or OFFC
@@ -5694,7 +5734,7 @@ SH.applyAll()
 -- ===== AUTO LOAD MESSAGE (sent once by LocalPlayer, 3s after loading, by chosen side) =====
 task.spawn(function()
 task.wait(3)
-local loadMsg = (JOIN.side == 2) and "_____________☠️🏴 𝙁𝙖𝙩𝙝𝙚𝙧 𝙊𝙛 𝙋𝙝𝙖𝙣𝙩𝙤𝙢 𝙍𝙚𝙥𝙚𝙖𝙧𝙯 ʜᴀs ʟᴏᴀᴅᴇᴅ Ｚᴇʀᴏ Ｍᴇʀᴄʏ ᴏɴ ᴛᴏᴘ ☠️🏴 ᴍᴀᴅᴇ ʙʏ Ｙᴀᴅsᴀɴ 𝙓𝘿 🔥" or "_____________☠️🏴 𝙁𝙖𝙩𝙝𝙚𝙧 𝙊𝙛 𝘼𝙡𝙥𝙝𝙖 𝙂𝙤𝙙𝙨 ʜᴀs ʟᴏᴀᴅᴇᴅ 𝙇𝙤𝙡 𝙀𝙯𝙯𝙯 𝘾𝙨 𝙊𝙣 𝙏𝙤𝙥 ☠️🏴 ᴍᴀᴅᴇ ʙʏ Ｙᴀᴅsᴀɴ 𝙓𝘿 🔥"
+local loadMsg = (JOIN.side == 2) and "_____________☠️🚩Father Of Phantom Repearz Has Loaded Zero Mercy On Top 💀🚩 Made By Yadsan 🔥 (Bloodz Ka Baap)" or "_____________☠️🏴 Father Of AGGRESSORS ☠️🏴 Made By Yadsan 🔥 (LUC1FER BETA)"
 for attempt = 1, 5 do
 local ok = pcall(function()
 if TextChatService.ChatVersion == Enum.ChatVersion.TextChatService then
