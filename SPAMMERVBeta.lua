@@ -5432,7 +5432,7 @@ SH.custom = function(page)
 local MODES = { "ZERO MERCY V1", "ZERO MERCY V2", "ASUKA V1", "ASUKA V2", "CELESTIAL UV1", "CELESTIAL UV2" }
 local NEED = { 3, 2, 1, 1, 1, 1 }
 local MAXC = 190
-local DIV = "_________@@@@@@@@@@@@@_____@@@@@@@@@@@________@@@@@@@@@@@_________"
+local DIV = "______@@@@_____@@@@_____@@@@_______"
 local POOL = {
             "TMX MEH DH HALWA 🍮",
 			"TMX MEH PR MULI 🥕",
@@ -5523,7 +5523,7 @@ local POOL = {
 			"TMX MEH BONEX EVOLUTION 🧬",
 			"TMX MEH RUBY AGDNA 🤡",
 			"TMX MEH SIYA NEURON 🐴",
-			"TMX MEH PHOTOSYNTHESIS 😱",
+			"TMX MEH NOVA PHOTOSYNTHESIS 😱",
 			"TMX MEH BLACK HOLE 🕳️",
 			"TMX MEH RELATIVITY 😆",
 			"TMX MEH OXIDATION 😂",
@@ -5531,14 +5531,14 @@ local POOL = {
 			"TMX MEH FISSION 🤔",
 			"TMX MEH GENETICS 🤭",
 			"TMX MEH MITOCHONDRIA 🤩",
-			"TMX MEH CELL🔥",
-			"TMX MEH ATOM😡",
-			"TMX MEH MOLECULE😍",
-			"TMX MEH PROTON🥺",
-			"TMX MEH NEUTRON🤬",
-			"TMX MEH ELECTRON🙄",
-			"TMX MEH PHOTON😬",
-			"TMX MEH WAVE FUNCTION😌",
+			"TMX MEH NOVA CELL🔥",
+			"TMX MEH NIL ATOM😡",
+			"TMX MEH MOXI MOLECULE😍",
+			"TMX MEH MOMO PROTON🥺",
+			"TMX MEH RUBY NEUTRON🤬",
+			"TMX MEH AGs ELECTRON🙄",
+			"TMX MEH PR PHOTON😬",
+			"TMX MEH JUTT WAVE FUNCTION😌",
 			"TMX MEH SIYA BIG BANG🥰",
 			"TMX MEH CS PAPA DARK MATTER😝",
 			"TMX MEH SIYA DARK ENERGY🥳",
@@ -5601,7 +5601,7 @@ end
 -- ===== UI =====
 local ca = card(page, 0, 0, 488, 60)
 cap(ca, "CUSTOM NAME", 12, 6)
-local nameBox = tbx(ca, "", "blank = your display name", { Position = P(12, 20), Size = P(228, 32) })
+local nameBox = tbx(ca, "", "Your Name Yadsan XD", { Position = P(12, 20), Size = P(228, 32) })
 cap(ca, "DELAY (S)", 252, 6)
 local delayBox = tbx(ca, "1.5", "", { Position = P(252, 20), Size = P(80, 32) })
 cap(ca, "LINE STYLE", 344, 6)
@@ -5653,9 +5653,9 @@ local msg
 if m == 1 then
 local t = targets(3)
 local head = "SCRIPT BY " .. tg .. " > "
-local l1 = "---- [ " .. t[1] .. " ] ---> " .. nextItem()
-local l2 = "---- [ " .. t[2] .. " ] ---> " .. nextItem()
-local l3 = "---- [ " .. t[3] .. " ] ---> " .. nextItem()
+local l1 = "-- [ " .. t[1] .. " ] --> " .. nextItem()
+local l2 = "-- [ " .. t[2] .. " ] --> " .. nextItem()
+local l3 = "-- [ " .. t[3] .. " ] --> " .. nextItem()
 local used = ulen(head) + ulen(l1) + ulen(l2) + ulen(l3) + 7
 local p = pad(style, math.floor((MAXC - used) / 4))
 msg = head .. "\n" .. p .. "\n" .. l1 .. "\n" .. p .. "\n" .. l2 .. "\n" .. p .. "\n" .. l3 .. "\n" .. p
@@ -6107,7 +6107,7 @@ SH.applyAll()
 -- ===== AUTO LOAD MESSAGE (sent once by LocalPlayer, 3s after loading, by chosen side) =====
 task.spawn(function()
 task.wait(3)
-local loadMsg = (JOIN.side == 2) and "_____________☠️🚩Father Of Phantom Repearz Has Loaded Zero Mercy On Top 💀🚩 Made By Yadsan 🔥 (Bloodz Ka Baap)__________" or "_____________☠️🏴 Father Of AGGRESSORS / Alpha Gods ☠️🏴 Made By Yadsan 🔥 (LUC1FER BETA)____________"
+local loadMsg = (JOIN.side == 2) and "_____________☠️🚩Father Of Phantom Repearz Has Loaded Zero Mercy On Top 💀🚩 Made By Yadsan 🔥 (Bloodz Ka Baap)__________" or "_______________☠️🏴 Father Of AGGRESSORS / Alpha Gods Has Loaded Celestial Syndicate ☠️🏴 Made By Yadsan 🔥 (LUC1FER BETA)________________"
 for attempt = 1, 5 do
 local ok = pcall(function()
 if TextChatService.ChatVersion == Enum.ChatVersion.TextChatService then
