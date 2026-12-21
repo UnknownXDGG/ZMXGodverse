@@ -1372,8 +1372,8 @@ if SPECIALS[i]:lower():find("vishnu", 1, true) then table.remove(SPECIALS, i) en
 end
 local SPECIAL_MODES = { "Auto loop" }
 for _, v in ipairs(SPECIALS) do table.insert(SPECIAL_MODES, v) end
-local POOLS = {
-Taunt = { "🔥✨ tmx GODZILA POWER SONIC BEEM UNLEASHED 100% MAXIMUM DESTRUCTION OVERLOAD 🔥✨",
+local MESSAGES = {
+	"🔥✨ tmx GODZILA POWER SONIC BEEM UNLEASHED 100% MAXIMUM DESTRUCTION OVERLOAD 🔥✨",
     "😝☄️ tmx SUPER ULTRA BRAZIL TIGER GORILLA PUNCH COMING THROUGH WITH UNSTOPPABLE JUNGLE FURY RAGE 😝☄️",
     "✨☀️ tmx SUPER MEGA POWER WAVE TSUNAMI BLAST ACTIVATED ACROSS THE ENTIRE SERVER DIMENSION ✨☀️",
     "🔥👾 tmx ULTIMATE BEAST MODE ACTIVATED: GODZILA ROAR COMBINED WITH TIGER SPEED AND GORILLA SMASH 🔥👾",
@@ -1381,7 +1381,7 @@ Taunt = { "🔥✨ tmx GODZILA POWER SONIC BEEM UNLEASHED 100% MAXIMUM DESTRUCTI
     "🔮😝 tmx BRAZIL TIGER HYPER DRIFT KICK MEETS GORILLA EARTHQUAKE SMASH COMBO OF DOOM 🔮😝",
     "✨🔥 tmx MEGA POWER WAVE IS OVERWHELMING THE ENTIRE SERVER WITH TIDAL WAVE TSUNAMI ENERGY ✨🔥",
     "👾🎍 tmx WARNING: GODZILA POWER IS COMPLETELY UNSTOPPABLE IN THE CHAT ROOM RIGHT NOW 👾🎍" },
-Funny = { "🔥😝 tmx GORILLA PUNCH EARTHQUAKE SHAKE CAUSING MASSIVE DAMAGE EVERYWHERE 🔥😝",
+	"🔥😝 tmx GORILLA PUNCH EARTHQUAKE SHAKE CAUSING MASSIVE DAMAGE EVERYWHERE 🔥😝",
     "✨🎐 tmx SONIC BEEM CHARGING UP TO MAXIMUM OVERDRIVE POWER LEVEL INFINITE LIGHTNING SPEED ✨🎐",
     "☀️👾 tmx BRAZIL TIGER JUNGLE FURY SAVAGE ATTACK SWEEPING AWAY ALL OPPONENTS IN THE ARENA ☀️👾",
     "🔮☄️ tmx MEGA POWER WAVE WASHING AWAY EVERY SINGLE PLAYER WITH AN OCEANIC TSUNAMI STORM 🔮☄️",
@@ -1390,7 +1390,7 @@ Funny = { "🔥😝 tmx GORILLA PUNCH EARTHQUAKE SHAKE CAUSING MASSIVE DAMAGE EV
     "🎐🔮 tmx SONIC BEEM SPEED OF LIGHT BEATDOWN LEAVING ONLY ELECTRIC SPARKS IN THE AIR 🎐🔮",
     "☄️👾 tmx BRAZIL TIGER CLAW SLASH OF DOOM CUTTING THROUGH DIMENSIONS WITH HYPER PRECISION ☄️👾",
     "✨🔥 tmx SUPER MEGA POWER WAVE TSUNAMI STORM CRASHING INTO THE MAIN GATES WITH FORCE ✨🔥" },
-Boss = { "😝🎐 tmx GODZILA VS GORILLA ULTIMATE CLASH OF THE TITANS BATTLE OF THE CENTURY 😝🎐",
+    "😝🎐 tmx GODZILA VS GORILLA ULTIMATE CLASH OF THE TITANS BATTLE OF THE CENTURY 😝🎐",
     "🔥🔮 tmx SONIC BEEM THUNDERSTORM STRIKE SHATTERING THE SOUND BARRIER 🔥🔮",
     "🎍✨ tmx BRAZIL TIGER HYPER DRIFT KICK DRIFTING ACROSS THE MAP AT LIGHTNING SPEED 🎍✨",
     "☀️☄️ tmx MEGA POWER WAVE MAXIMUM OVERDRIVE TIDAL WAVE ENERGY SURGE ACTIVATED ☀️☄️",
@@ -1399,7 +1399,7 @@ Boss = { "😝🎐 tmx GODZILA VS GORILLA ULTIMATE CLASH OF THE TITANS BATTLE OF
     "☀️☄️ tmx SONIC BEEM HYPER LASER BEAM MELTING EVERYTHING IN ITS PATH ☀️☄️",
     "👾🔥 tmx BRAZIL TIGER SAVAGE BITE ATTACK OF THE JUNGLE KINGDOM LORDS 👾🔥",
     "🎐🎍 tmx SUPER MEGA POWER WAVE OCEAN CRASH TIDAL WAVE DELUGE SWEEPING THE MAP CLEAN 🎐🎍" },
-Hype = { "😝🔮 tmx GODZILA KING OF THE MONSTERS ROAR ECHOING ACROSS THE ENTIRE UNIVERSE 😝🔮",
+	"😝🔮 tmx GODZILA KING OF THE MONSTERS ROAR ECHOING ACROSS THE ENTIRE UNIVERSE 😝🔮",
     "🔥👾 tmx GORILLA SMASH GROUND ZERO IMPACT CRATER CREATION PROTOCOL ONLINE 🔥👾",
     "☀️🎐 tmx SONIC BEEM LIGHTNING SPEED DASH ACROSS ALL SERVERS ☀️🎐",
     "🔮😝 tmx BRAZIL TIGER JUNGLE KING DOMINATION REIGNING SUPREME OVER EVERYONE 🔮😝",
@@ -1409,21 +1409,22 @@ Hype = { "😝🔮 tmx GODZILA KING OF THE MONSTERS ROAR ECHOING ACROSS THE ENTI
     "😝☄️ tmx SUPER ULTRA BRAZIL TIGER GORILLA PUNCH COMING THROUGH WITH UNSTOPPABLE JUNGLE FURY RAGE 😝☄️",
     "✨☀️ tmx SUPER MEGA POWER WAVE TSUNAMI BLAST ACTIVATED ACROSS THE ENTIRE SERVER DIMENSION ✨☀️" },
 }
+
 local BANNED = { "chut", "clap", "gand", "lund", "rand", "bhos", "kill", "hate", "sex" }
-for _, list in pairs(POOLS) do
-for i = #list, 1, -1 do
-for _, bw in ipairs(BANNED) do
-if list[i]:lower():find(bw, 1, true) then
-table.remove(list, i)
-break
+for _, list in pairs({ MESSAGES }) do
+	for i = #list, 1, -1 do
+		for _, bw in ipairs(BANNED) do
+			if list[i]:lower():find(bw, 1, true) then
+				table.remove(list, i)
+				break
+			end
+		end
+	end
 end
-end
-end
-end
-for _, list in pairs(POOLS) do
-for i = #list, 1, -1 do
-if list[i]:lower():find("vishnu", 1, true) then table.remove(list, i) end
-end
+for _, list in pairs({ MESSAGES }) do
+	for i = #list, 1, -1 do
+		if list[i]:lower():find("vishnu", 1, true) then table.remove(list, i) end
+	end
 end
 local EMOJIS = { "\u{1F61B}", "\u{1F602}", "\u{1F60F}", "\u{1F425}", "\u{1F631}", "\u{1F921}", "\u{1F60E}", "\u{1F971}" }
 local EMOJI_COUNT = 3
@@ -1432,182 +1433,174 @@ local WRAPS = { "(%s)", "[%s]", "{%s}", "<%s>", "\u{300C}%s\u{300D}", "\u{27EA}%
 local HEADS = { " \u{00BB} ", " \u{27A4} ", " \u{2736} ", " :: ", " \u{2192} " }
 local LAYOUT_MODES = { "Mix", "Classic", "Brackets", "Arrows" }
 local OWNERS = { { name = "Yadsan_GodVerse", id = nil } }
-local CATEGORY_MODES = { "Mixed", "Taunt", "Funny", "Boss", "Hype" }
 local state = {
-target = "target", symbol = "\u{2022}", delay = 1.0,
-specialIdx = 1, categoryIdx = 1,
-running = false, multiRunning = false,
-emoji = true, rp = true, click = true,
-noSit = false, noFling = false,
-sent = 0, layoutIdx = 1, randSym = false,
+	target = "target", symbol = "\u{2022}", delay = 1.0,
+	specialIdx = 1,
+	running = false, multiRunning = false,
+	emoji = true, rp = true, click = true,
+	noSit = false, noFling = false,
+	sent = 0, layoutIdx = 1, randSym = false,
 }
 local loopIdx = 0
 local bag = {}
 local history = {}
 local function ulen(s) return utf8.len(s) or #s end
 local function getPool()
-local name = CATEGORY_MODES[state.categoryIdx]
-if name == "Mixed" then
-local all = {}
-for _, list in pairs(POOLS) do
-for _, v in ipairs(list) do table.insert(all, v) end
-end
-return all
-end
-return POOLS[name]
+	return MESSAGES
 end
 local function refillBag()
-bag = table.clone(getPool())
-for i = #bag, 2, -1 do
-local j = math.random(i)
-bag[i], bag[j] = bag[j], bag[i]
-end
+	bag = table.clone(getPool())
+	for i = #bag, 2, -1 do
+		local j = math.random(i)
+		bag[i], bag[j] = bag[j], bag[i]
+	end
 end
 local function nextItem()
-if #bag == 0 then refillBag() end
-return table.remove(bag)
+	if #bag == 0 then refillBag() end
+	return table.remove(bag) or ""
 end
 local function nextSpecial()
-if state.specialIdx == 1 then
-loopIdx = (loopIdx % #SPECIALS) + 1
-return SPECIALS[loopIdx]
-end
-return SPECIAL_MODES[state.specialIdx]
+	if state.specialIdx == 1 then
+		loopIdx = (loopIdx % #SPECIALS) + 1
+		return SPECIALS[loopIdx]
+	end
+	return SPECIAL_MODES[state.specialIdx]
 end
 local function inHistory(msg)
-for _, m in ipairs(history) do
-if m == msg then return true end
-end
-return false
+	for _, m in ipairs(history) do
+		if m == msg then return true end
+	end
+	return false
 end
 local function pickEmojis()
-if not state.emoji then return "" end
-local list, last = {}, nil
-for i = 1, EMOJI_COUNT do
-local e
-repeat e = EMOJIS[math.random(#EMOJIS)] until e ~= last
-list[i], last = e, e
-end
-return table.concat(list)
+	if not state.emoji then return "" end
+	local list, last = {}, nil
+	for i = 1, EMOJI_COUNT do
+		local e
+		repeat e = EMOJIS[math.random(#EMOJIS)] until e ~= last
+		list[i], last = e, e
+	end
+	return table.concat(list)
 end
 local BUDGET = 190
 local function assemble(sym, special, item, shrink, emo, wrap, head)
-local target = string.sub(state.target, 1, 40)
-local sep = " " .. sym .. " "
-local budget = BUDGET - (shrink or 0)
-local function part(it)
-local e = state.emoji and EMOJIS[math.random(#EMOJIS)] or nil
-return it .. " " .. wrap:format(target) .. (e and (" " .. e) or ""), e and 1 or 0
-end
-local goal = math.random(4, 5)
-local msg, n
-for pass = 1, 2 do
-local p1, ne = part(item)
-msg, n = (pass == 1 and (special .. head) or "") .. p1, 1
-while n < goal do
-local ok = false
-for _ = 1, 6 do
-local p, c = part(nextItem())
-local nxt = msg .. sep .. p
-if ulen(nxt) + ne + c <= budget then
-msg, ne, n, ok = nxt, ne + c, n + 1, true
-break
-end
-end
-if not ok then break end
-end
-if n >= 4 then break end
-end
-return msg, n
+	local target = string.sub(state.target, 1, 40)
+	local sep = " " .. sym .. " "
+	local budget = BUDGET - (shrink or 0)
+	local function part(it)
+		local e = state.emoji and EMOJIS[math.random(#EMOJIS)] or nil
+		return it .. " " .. wrap:format(target) .. (e and (" " .. e) or ""), e and 1 or 0
+	end
+	local goal = math.random(4, 5)
+	local msg, n
+	for pass = 1, 2 do
+		local p1, ne = part(item)
+		msg, n = (pass == 1 and (special .. head) or "") .. p1, 1
+		while n < goal do
+			local ok = false
+			for _ = 1, 6 do
+				local p, c = part(nextItem())
+				local nxt = msg .. sep .. p
+				if ulen(nxt) + ne + c <= budget then
+					msg, ne, n, ok = nxt, ne + c, n + 1, true
+					break
+				end
+			end
+			if not ok then break end
+		end
+		if n >= 4 then break end
+	end
+	return msg, n
 end
 local function buildMessage()
-local base = state.symbol ~= "" and state.symbol or "\u{2022}"
-local sym = state.randSym and SYMBOLS[math.random(#SYMBOLS)] or base
-local m = state.layoutIdx
-local wrap = (m == 1 or m == 3) and WRAPS[math.random(#WRAPS)] or WRAPS[1]
-local head = (m == 1 or m == 4) and HEADS[math.random(#HEADS)] or HEADS[1]
-local special = nextSpecial()
-local item = nextItem()
-local msg, x = assemble(sym, special, item, 0, nil, wrap, head)
-local tries = 0
-while inHistory(msg) and tries < 20 do
-tries += 1
-item = nextItem()
-msg, x = assemble(sym, special, item, 0, nil, wrap, head)
-end
-if inHistory(msg) then
-local shrink = 1
-repeat
-msg, x = assemble(sym, special, item, shrink, nil, wrap, head)
-shrink += 1
-until not inHistory(msg) or shrink > 6
-end
-table.insert(history, msg)
-if #history > 5 then table.remove(history, 1) end
-return msg, x
+	local base = state.symbol ~= "" and state.symbol or "\u{2022}"
+	local sym = state.randSym and SYMBOLS[math.random(#SYMBOLS)] or base
+	local m = state.layoutIdx
+	local wrap = (m == 1 or m == 3) and WRAPS[math.random(#WRAPS)] or WRAPS[1]
+	local head = (m == 1 or m == 4) and HEADS[math.random(#HEADS)] or HEADS[1]
+	local special = nextSpecial()
+	local item = nextItem()
+	local msg, x = assemble(sym, special, item, 0, nil, wrap, head)
+	local tries = 0
+	while inHistory(msg) and tries < 20 do
+		tries += 1
+		item = nextItem()
+		msg, x = assemble(sym, special, item, 0, nil, wrap, head)
+	end
+	if inHistory(msg) then
+		local shrink = 1
+		repeat
+			msg, x = assemble(sym, special, item, shrink, nil, wrap, head)
+			shrink += 1
+		until not inHistory(msg) or shrink > 6
+	end
+	table.insert(history, msg)
+	if #history > 5 then table.remove(history, 1) end
+	return msg, x
 end
 local sentLog = {}
 local function sendChat(msg)
-table.insert(sentLog, msg)
-if #sentLog > 8 then table.remove(sentLog, 1) end
-local ok, err = pcall(function()
-if TextChatService.ChatVersion == Enum.ChatVersion.TextChatService then
-local channels = TextChatService:WaitForChild("TextChannels", 5)
-local general = channels and channels:FindFirstChild("RBXGeneral")
-general:SendAsync(msg)
-else
-local ev = ReplicatedStorage:WaitForChild("DefaultChatSystemChatEvents", 5)
-ev.SayMessageRequest:FireServer(msg, "All")
-end
-end)
-return ok, err
+	table.insert(sentLog, msg)
+	if #sentLog > 8 then table.remove(sentLog, 1) end
+	local ok, err = pcall(function()
+		if TextChatService.ChatVersion == Enum.ChatVersion.TextChatService then
+			local channels = TextChatService:WaitForChild("TextChannels", 5)
+			local general = channels and channels:FindFirstChild("RBXGeneral")
+			general:SendAsync(msg)
+		else
+			local ev = ReplicatedStorage:WaitForChild("DefaultChatSystemChatEvents", 5)
+			ev.SayMessageRequest:FireServer(msg, "All")
+		end
+	end)
+	return ok, err
 end
 local T = {
-bg = Color3.fromRGB(10, 8, 4), card = Color3.fromRGB(22, 17, 8), card2 = Color3.fromRGB(40, 31, 12), cell = Color3.fromRGB(14, 11, 5),
-text = Color3.fromRGB(250, 244, 230), sub = Color3.fromRGB(196, 172, 120),
-accent = Color3.fromRGB(255, 200, 40), hot = Color3.fromRGB(255, 226, 110),
-opBg = Color3.fromRGB(74, 58, 12), off = Color3.fromRGB(82, 70, 40),
+	bg = Color3.fromRGB(10, 8, 4), card = Color3.fromRGB(22, 17, 8), card2 = Color3.fromRGB(40, 31, 12), cell = Color3.fromRGB(14, 11, 5),
+	text = Color3.fromRGB(250, 244, 230), sub = Color3.fromRGB(196, 172, 120),
+	accent = Color3.fromRGB(255, 200, 40), hot = Color3.fromRGB(255, 226, 110),
+	opBg = Color3.fromRGB(74, 58, 12), off = Color3.fromRGB(82, 70, 40),
 }
 local WHITE = Color3.new(1, 1, 1)
 local function new(class, props, parent)
-local o = Instance.new(class)
-for k, v in pairs(props or {}) do o[k] = v end
-if parent then o.Parent = parent end
-return o
+	local o = Instance.new(class)
+	for k, v in pairs(props or {}) do o[k] = v end
+	if parent then o.Parent = parent end
+	return o
 end
 local function corner(o, r) return new("UICorner", { CornerRadius = UDim.new(0, r or 10) }, o) end
 local function stroke(o, color, thick, tr)
-return new("UIStroke", { Color = color or WHITE, Thickness = thick or 1, Transparency = tr or 0.9, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, o)
+	return new("UIStroke", { Color = color or WHITE, Thickness = thick or 1, Transparency = tr or 0.9, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, o)
 end
 local function label(parent, props)
-local base = { BackgroundTransparency = 1, Font = Enum.Font.GothamMedium, TextColor3 = T.text, TextSize = 12, TextXAlignment = Enum.TextXAlignment.Left }
-for k, v in pairs(props or {}) do base[k] = v end
-return new("TextLabel", base, parent)
+	local base = { BackgroundTransparency = 1, Font = Enum.Font.GothamMedium, TextColor3 = T.text, TextSize = 12, TextXAlignment = Enum.TextXAlignment.Left }
+	for k, v in pairs(props or {}) do base[k] = v end
+	return new("TextLabel", base, parent)
 end
 local function scaled(parent, props, maxSize)
-props.TextScaled = true
-local l = label(parent, props)
-new("UITextSizeConstraint", { MaxTextSize = maxSize or 40, MinTextSize = 4 }, l)
-return l
+	props.TextScaled = true
+	local l = label(parent, props)
+	new("UITextSizeConstraint", { MaxTextSize = maxSize or 40, MinTextSize = 4 }, l)
+	return l
 end
 local function tween(o, props, t, style, dir)
-local tw = TweenService:Create(o, TweenInfo.new(t or 0.2, style or Enum.EasingStyle.Quad, dir or Enum.EasingDirection.Out), props)
-tw:Play()
-return tw
+	local tw = TweenService:Create(o, TweenInfo.new(t or 0.2, style or Enum.EasingStyle.Quad, dir or Enum.EasingDirection.Out), props)
+	tw:Play()
+	return tw
 end
 local function loopTween(o, props, t, reverse)
-TweenService:Create(o, TweenInfo.new(t, reverse and Enum.EasingStyle.Sine or Enum.EasingStyle.Linear,
-reverse and Enum.EasingDirection.InOut or Enum.EasingDirection.In, -1, reverse or false), props):Play()
+	TweenService:Create(o, TweenInfo.new(t, reverse and Enum.EasingStyle.Sine or Enum.EasingStyle.Linear,
+		reverse and Enum.EasingDirection.InOut or Enum.EasingDirection.In, -1, reverse or false), props):Play()
 end
 local function redRing(parentStroke)
-local g = new("UIGradient", {
-Color = ColorSequence.new({
-ColorSequenceKeypoint.new(0, T.accent), ColorSequenceKeypoint.new(0.35, Color3.fromRGB(255, 246, 215)),
-ColorSequenceKeypoint.new(0.7, Color3.fromRGB(20, 4, 8)), ColorSequenceKeypoint.new(1, T.accent),
-}),
-}, parentStroke)
-loopTween(g, { Rotation = 360 }, 3)
+	local g = new("UIGradient", {
+		Color = ColorSequence.new({
+			ColorSequenceKeypoint.new(0, T.accent), ColorSequenceKeypoint.new(0.35, Color3.fromRGB(255, 246, 215)),
+			ColorSequenceKeypoint.new(0.7, Color3.fromRGB(20, 4, 8)), ColorSequenceKeypoint.new(1, T.accent),
+		}),
+	}, parentStroke)
+	loopTween(g, { Rotation = 360 }, 3)
 end
+
 local JOIN = { side = 1, pic1 = PIC }
 JOIN.pic2b64 = table.concat({
 "/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYn",
