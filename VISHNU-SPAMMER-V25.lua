@@ -4938,6 +4938,242 @@ SH.troll = function(page)
 		say("Punching " .. p.DisplayName)
 	end
 
+		-- ===== Annoy (harmless orbit/follow) =====
+	local annoyOn, annoyConn, annoyAngle = false, nil, 0
+	local function stopAnnoy()
+		annoyOn = false
+		if annoyConn then annoyConn:Disconnect(); annoyConn = nil end
+	end
+	local function startAnnoy()
+		stopAnnoy()
+		local p = needTarget()
+		if not p or not p.Character then return end
+		annoyOn = true
+		annoyAngle = 0
+		annoyConn = RunService.Heartbeat:Connect(function(dt)
+			if not gui.Parent then stopAnnoy() return end
+			local tRoot = target and target.Character and target.Character:FindFirstChild("HumanoidRootPart")
+			local myRoot = getRoot()
+			if not (tRoot and myRoot) then return end
+			annoyAngle += dt * 4
+			local offset = Vector3.new(math.cos(annoyAngle) * 4, 0, math.sin(annoyAngle) * 4)
+			local pos = tRoot.Position + offset
+			myRoot.CFrame = CFrame.lookAt(pos, tRoot.Position)
+			myRoot.AssemblyLinearVelocity = Vector3.zero
+			myRoot.AssemblyAngularVelocity = Vector3.zero
+		end)
+		say("Annoying " .. p.DisplayName)
+	end
+
+		-- ===== Bang =====
+	local bangOn, bangConn, bangNoclip, bangDied, bangTrack, bangAnim = false, nil, nil, nil, nil, nil
+	local function stopBang()
+		bangOn = false
+		if bangConn then bangConn:Disconnect(); bangConn = nil end
+		if bangNoclip then bangNoclip:Disconnect(); bangNoclip = nil end
+		if bangDied then bangDied:Disconnect(); bangDied = nil end
+		if bangTrack then pcall(function() bangTrack:Stop() end); bangTrack = nil end
+		if bangAnim then pcall(function() bangAnim:Destroy() end); bangAnim = nil end
+		local char = lp.Character
+		if char then
+			for _, part in ipairs(char:GetDescendants()) do
+				if part:IsA("BasePart") then part.CanCollide = true end
+			end
+		end
+	end
+	local function startBang()
+		stopBang()
+		local p = needTarget()
+		if not p or not p.Character then return end
+		local char = lp.Character
+		local hum = getHum(char)
+		local myRoot = getRoot(char)
+		if not (char and hum and myRoot) then
+			say("No character found.")
+			return
+		end
+
+		bangOn = true
+		local offset = CFrame.new(0, 0, 1.1)
+		bangNoclip = RunService.Stepped:Connect(function()
+			for _, plr in ipairs(Players:GetPlayers()) do
+				if plr ~= lp and plr.Character then
+					for _, part in ipairs(plr.Character:GetChildren()) do
+						if part:IsA("BasePart") and part.CanCollide then
+							part.CanCollide = false
+						end
+					end
+				end
+			end
+		end)
+
+		bangAnim = Instance.new("Animation")
+		bangAnim.AnimationId = isR15(char) and "rbxassetid://5918726674" or "rbxassetid://148840371"
+		bangTrack = hum:LoadAnimation(bangAnim)
+		bangTrack:Play(0.1, 1, 1)
+		bangTrack:AdjustSpeed(3)
+
+		local targetName = p.Name
+		bangConn = RunService.Heartbeat:Connect(function()
+			if not gui.Parent then stopBang() return end
+			local tp = Players:FindFirstChild(targetName)
+			local torso = tp and tp.Character and getTorso(tp.Character)
+			local rp = getRoot(lp.Character)
+			if torso and rp then
+				rp.CFrame = torso.CFrame * offset
+				rp.AssemblyLinearVelocity = Vector3.zero
+				rp.AssemblyAngularVelocity = Vector3.zero
+			end
+		end)
+
+		bangDied = hum.Died:Connect(stopBang)
+		say("Bang ON: " .. p.DisplayName)
+	end
+
+	-- ===== Bang Face =====
+	local bangFaceOn, bangFaceConn, bangFaceStart = false, nil, 0
+	local function getFaceDir(plr, head)
+		local lv = head.CFrame.LookVector
+		if lv.Magnitude > 0.001 then return lv.Unit end
+		local hrp = plr.Character and plr.Character:FindFirstChild("HumanoidRootPart")
+		if hrp and hrp.CFrame.LookVector.Magnitude > 0.001 then
+			return hrp.CFrame.LookVector.Unit
+		end
+		return Vector3.new(0, 0, -1)
+	end
+	local function stopBangFace()
+		bangFaceOn = false
+		if bangFaceConn then bangFaceConn:Disconnect(); bangFaceConn = nil end
+		local hum = getHum()
+		if hum then hum.Sit = false end
+	end
+	local function startBangFace()
+		stopBangFace()
+		local p = needTarget()
+		if not p or not p.Character then return end
+		bangFaceOn = true
+		bangFaceStart = tick()
+		say("Bang Face ON: " .. p.DisplayName)
+
+		bangFaceConn = RunService.Heartbeat:Connect(function()
+			if not gui.Parent then stopBangFace() return end
+			local tp = target
+			local tChar = tp and tp.Character
+			local myChar = lp.Character
+			local myHum = getHum(myChar)
+			local myRoot = getRoot(myChar)
+			local head = tChar and tChar:FindFirstChild("Head")
+			if not (myHum and myRoot and head) then return end
+
+			myHum.Sit = true
+			local dir = getFaceDir(tp, head)
+			local wave = math.sin((tick() - bangFaceStart) * 22)
+			local pos = head.Position + dir * 0.9 + Vector3.new(0, 0.3, 0) + (-dir * (wave * 0.55))
+			myRoot.CFrame = CFrame.lookAt(pos, head.Position)
+			myRoot.AssemblyLinearVelocity = Vector3.zero
+			myRoot.AssemblyAngularVelocity = Vector3.zero
+		end)
+	end
+
+	-- ===== Bang Jerk =====
+	local jerkOn, jerkConn, jerkTrack = false, nil, nil
+	local function stopJerk()
+		jerkOn = false
+		if jerkConn then jerkConn:Disconnect(); jerkConn = nil end
+		if jerkTrack then
+			pcall(function() jerkTrack:Stop(); jerkTrack:Destroy() end)
+			jerkTrack = nil
+		end
+		local char = lp.Character
+		if char then
+			for _, part in ipairs(char:GetDescendants()) do
+				if part:IsA("BasePart") then part.CanCollide = true end
+			end
+			local hrp = getRoot(char)
+			if hrp then
+				hrp.AssemblyLinearVelocity = Vector3.zero
+				hrp.AssemblyAngularVelocity = Vector3.zero
+			end
+			local hum = getHum(char)
+			local anim = hum and ensureAnimator(hum)
+			if anim then
+				for _, tr in ipairs(anim:GetPlayingAnimationTracks()) do
+					local id = tr.Animation and tr.Animation.AnimationId
+					if id == "rbxassetid://698251653" or id == "rbxassetid://72042024" then
+						pcall(function() tr:Stop(); tr:Destroy() end)
+					end
+				end
+			end
+		end
+	end
+	local function startJerk()
+		stopJerk()
+		local p = needTarget()
+		if not p or not p.Character then return end
+		jerkOn = true
+		say("Bang Jerk ON: " .. p.DisplayName)
+
+		task.spawn(function()
+			local lastChar = nil
+			while jerkOn and gui.Parent do
+				local char = lp.Character
+				local hum = getHum(char)
+				local animator = hum and hum:FindFirstChildOfClass("Animator")
+				if hum and animator and hum.Health > 0 then
+					local r15 = hum.RigType == Enum.HumanoidRigType.R15
+					if lastChar ~= char then
+						lastChar = char
+						if jerkTrack then
+							pcall(function() jerkTrack:Stop(); jerkTrack:Destroy() end)
+							jerkTrack = nil
+						end
+					end
+					if not jerkTrack then
+						local a = Instance.new("Animation")
+						a.AnimationId = r15 and "rbxassetid://698251653" or "rbxassetid://72042024"
+						jerkTrack = animator:LoadAnimation(a)
+						jerkTrack.Priority = Enum.AnimationPriority.Action
+					end
+					jerkTrack:Play()
+					local spd = r15 and 0.7 or 0.65
+					jerkTrack:AdjustSpeed(spd)
+					jerkTrack.TimePosition = 0.6
+					while jerkOn and jerkTrack and jerkTrack.TimePosition < spd do
+						task.wait()
+					end
+					if jerkTrack then pcall(function() jerkTrack:Stop() end) end
+				else
+					task.wait(0.5)
+				end
+			end
+		end)
+
+		jerkConn = RunService.Stepped:Connect(function()
+			if not gui.Parent then stopJerk() return end
+			local tp = target
+			if not tp or not tp.Parent then
+				stopJerk()
+				say("Target left, jerk stopped.")
+				if refreshToggles then refreshToggles() end
+				return
+			end
+			local myChar = lp.Character
+			local tChar = tp.Character
+			local myRoot = getRoot(myChar)
+			local myHum = getHum(myChar)
+			local tRoot = tChar and getRoot(tChar)
+			local tHum = tChar and getHum(tChar)
+			if myRoot and myHum and myHum.Health > 0 and tRoot and tHum and tHum.Health > 0 then
+				for _, part in ipairs(myChar:GetDescendants()) do
+					if part:IsA("BasePart") then part.CanCollide = false end
+				end
+				myRoot.AssemblyLinearVelocity = Vector3.zero
+				myRoot.AssemblyAngularVelocity = Vector3.zero
+				myRoot.CFrame = tRoot.CFrame * CFrame.new(0, 0, -2.5) * CFrame.Angles(0, math.pi, 0)
+			end
+		end)
+	end
+	
 	-- ===== UI: player list =====
 	cap(page, "PLAYERS", 2, 0, 120)
 	local listF = new("ScrollingFrame", {
@@ -4985,6 +5221,11 @@ SH.troll = function(page)
 		if carryOn then stopCarry() end
 		if whipOn then stopWhip() end
 		if punchOn then stopPunch() end
+	    if annoyOn then stopAnnoy() end
+    	if bangOn then stopBang() end
+		if bangFaceOn then stopBangFace() end
+		if jerkOn then stopJerk() end
+		
 	end
 
 	local rebuildList
@@ -5153,6 +5394,29 @@ SH.troll = function(page)
 	mkToggle("Punch", 1, 7, function() return punchOn end, function()
 		if punchOn then stopPunch() return end
 		startPunch()
+	end)
+   
+	mkToggle("Annoy", 0, 8, function() return annoyOn end, function()
+    if annoyOn then stopAnnoy() return end
+    startAnnoy()
+    end)
+	actBtn("Stop All", 1, 8, function()
+		stopAll()
+		refreshToggles()
+		say("Stopped all active actions.")
+	end)
+	mkToggle("Bang", 0, 9, function() return bangOn end, function()
+		if bangOn then stopBang() return end
+		startBang()
+	end)
+	mkToggle("Bang Face", 1, 9, function() return bangFaceOn end, function()
+		if bangFaceOn then stopBangFace() return end
+		startBangFace()
+	end)
+
+	mkToggle("Bang Jerk", 0, 10, function() return jerkOn end, function()
+		if jerkOn then stopJerk() return end
+		startJerk()
 	end)
 
 rebuildList()
